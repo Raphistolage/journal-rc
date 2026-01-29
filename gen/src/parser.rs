@@ -1,6 +1,9 @@
 /// Structs and syn::parse::Parse implementation to properly recover the configuraitons specified in the krokkos_init_configs parameters.
 use syn::{LitInt, Path, Token, parenthesized, parse::ParseStream};
 
+
+// The data types we want to accept inside the views.
+// This is subject to change.
 #[derive(Debug, PartialEq)]
 pub enum ViewDataType {
     F64,
