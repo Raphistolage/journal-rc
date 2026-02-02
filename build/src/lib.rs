@@ -34,7 +34,6 @@ pub fn build(rust_source_file: impl AsRef<Path>) {
         ))
         .pic(true);
 
-
     // FIXME : To be removed when linking with pre-installed user's Kokkos version.
     // -------------------------------------------------------
     #[cfg(feature = "omp")]

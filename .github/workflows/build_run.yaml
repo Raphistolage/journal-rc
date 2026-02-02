@@ -1,0 +1,46 @@
+name: Build & Run
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-Dwarnings"
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Format check build/
+      working-directory: ./build
+      run: cargo fmt --check
+    - name: Format check gen/
+      working-directory: ./gen
+      run: cargo fmt --check
+    - name: Format check macro/
+      working-directory: ./macro
+      run: cargo fmt --check
+
+    - name: Clippy check build
+      working-directory: ./build
+      run: cargo clippy
+    - name: Clippy check gen
+      working-directory: ./gen
+      run: cargo clippy
+    - name: Clippy check macro
+      working-directory: ./macro
+      run: cargo clippy
+    
+    - name: Build
+      working-directory: ./tests_macro
+      run: cargo build
+    - name: Run tests
+      working-directory: ./tests_macro
+      run: cargo run
