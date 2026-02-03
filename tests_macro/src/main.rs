@@ -15,14 +15,12 @@ fn main() {
             &[2.0, 2.0, 3.0, 4.0, 5.0, 6.0],
         );
         println!("Views created.");
-        
-        
+
         ffi::deep_copy(&mut v2, &v1);
 
         println!("Deep copy done.");
 
-
-        assert_eq!(v2[(0,0)], 1.0);
+        assert_eq!(v2[(0, 0)], 1.0);
     }
 
     ffi::kokkos_finalize();

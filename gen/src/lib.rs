@@ -521,7 +521,7 @@ void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
                     "#include \"krokkos_bridge.hpp\"",
                 )
                 .expect("Writing went wrong!");
-            
+
                 let _ = cxx_build::bridge(generated_rust_source_file);
                 println!("cargo:rerun-if-changed={}", rust_source_path.display());
             }
