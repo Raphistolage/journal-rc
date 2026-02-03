@@ -7,8 +7,8 @@ use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 
 /// Core of the Krokkos crate.
 ///
-/// This function fetches the specified Kokkos::View configurations passed in parameters to the krokkos_init_configs macro called in the specified 'rust_source_file',
-/// And generates the necessary bridge functions and types (both on the Rust and C++ side of it) to manipulate these views from Rust.
+/// This function fetches the specified Kokkos::View configurations passed as parameters to the krokkos_init_configs macro called in the specified 'rust_source_file' and
+/// generates the necessary bridge functions and types (both on the Rust and C++ sides of it) to manipulate these views from Rust.
 ///
 /// The user shouldn't call it on his own, as it is called by the krokkos_build::build function.
 pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
@@ -43,6 +43,7 @@ pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
                 let mut view_holder_types_decls = vec![];
                 let mut views_impls = vec![];
                 let mut deep_copy_matches_impls = vec![];
+                let mut create_mirror_matches_impls = vec![];
 
                 let mut to_write_cpp = "
 #pragma once
@@ -167,6 +168,14 @@ inline void kokkos_finalize() {{
                     let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", raw_extension);
                     let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", raw_extension);
                     let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", raw_extension);
+                    let fn_create_mirror_hth_ident =
+                        format_ident!("create_mirror_hth_{}", raw_extension);
+                    let fn_create_mirror_dth_ident =
+                        format_ident!("create_mirror_dth_{}", raw_extension);
+                    let fn_create_mirror_htd_ident =
+                        format_ident!("create_mirror_htd_{}", raw_extension);
+                    let fn_create_mirror_dtd_ident =
+                        format_ident!("create_mirror_dtd_{}", raw_extension);
 
                     let fn_get_at_args = (0..dim_val_usize)
                         .map(|i| format_ident!("i{i}"))
@@ -205,6 +214,14 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_deep_copy_dth_ident(dest: *mut #host_view_holder_ident, src: *const #device_view_holder_ident);
                         #[allow(dead_code)]
                         unsafe fn #fn_deep_copy_dtd_ident(dest: *mut #device_view_holder_ident, src: *const #device_view_holder_ident);
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_dth_ident(src: *const #device_view_holder_ident) -> *mut #host_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_htd_ident(src: *const #host_view_holder_ident) -> *mut #device_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_dtd_ident(src: *const #device_view_holder_ident) -> *mut #device_view_holder_ident;
                     });
 
                     view_holder_types_decls.push(quote! {
@@ -303,6 +320,29 @@ inline void kokkos_finalize() {{
 
                     });
 
+                    create_mirror_matches_impls.push(quote! {
+                        ViewHolder::#host_view_holder_extension_ident(v) => {
+                            match mem_space {
+                                MemSpace::HostSpace => unsafe {
+                                    ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_hth_ident(v as *const _))
+                                },
+                                MemSpace::DeviceSpace => unsafe {
+                                    ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_htd_ident(v as *const _))
+                                },
+                            }
+                        },
+                        ViewHolder::#device_view_holder_extension_ident(v) => {
+                            match mem_space {
+                                MemSpace::HostSpace => unsafe {
+                                    ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_dth_ident(v as *const _))
+                                },
+                                MemSpace::DeviceSpace => unsafe {
+                                    ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_dtd_ident(v as *const _))
+                                },
+                            }
+                        }
+                    });
+
                     let kokkos_host_view_ty_str = format!(
                         "Kokkos::View<{}{}, Kokkos::{}, Kokkos::HostSpace>",
                         cpp_type, kokkos_dim_stars, layout_str,
@@ -391,6 +431,26 @@ void deep_copy_htd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
 void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{device_extension}* src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
 }}
+
+ViewHolder_{host_extension}* create_mirror_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror(Kokkos::HostSpace(), src->get_view());
+    return new ViewHolder_{host_extension}(mirror_view);
+}}
+
+ViewHolder_{host_extension}* create_mirror_dth_{raw_extension}(const ViewHolder_{device_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror(Kokkos::HostSpace(), src->get_view());
+    return new ViewHolder_{host_extension}(mirror_view);
+}}
+
+ViewHolder_{device_extension}* create_mirror_htd_{raw_extension}(const ViewHolder_{host_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
+    return new ViewHolder_{device_extension}(mirror_view);
+}}
+
+ViewHolder_{device_extension}* create_mirror_dtd_{raw_extension}(const ViewHolder_{device_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
+    return new ViewHolder_{device_extension}(mirror_view);
+}}
 "));
                 }
 
@@ -456,8 +516,15 @@ void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
                     #(#layout_impls)*
 
                     #[allow(dead_code)]
+                    pub enum MemSpace {
+                        HostSpace = 0,
+                        DeviceSpace = 1,
+                    }
+
+                    #[allow(dead_code)]
                     pub trait MemorySpace: Default + Debug {
                         type MirrorSpace: MemorySpace;
+                        fn to_mem_space(&self) -> MemSpace;
                     }
 
                     #[derive(Default, Debug)]
@@ -467,9 +534,15 @@ void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
 
                     impl MemorySpace for HostSpace {
                         type MirrorSpace = DeviceSpace;
+                        fn to_mem_space(&self) -> MemSpace {
+                            MemSpace::HostSpace
+                        }
                     }
                     impl MemorySpace for DeviceSpace {
                         type MirrorSpace = HostSpace;
+                        fn to_mem_space(&self) -> MemSpace {
+                            MemSpace::DeviceSpace
+                        }
                     }
 
                     #[allow(dead_code)]
@@ -492,6 +565,17 @@ void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
                         }
                     }
 
+                    #[allow(unreachable_patterns, dead_code)]
+                    pub fn create_mirror<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(memory_space: M2, src: &View<T,D,L,M1>) ->  View<T,D,L,M2> {
+                        let mem_space = memory_space.to_mem_space();
+                        View::<T,D,L,M2>{
+                            view_holder: match src.view_holder {
+                                #(#create_mirror_matches_impls),*
+                            },
+                            _marker: PhantomData,
+                        }
+
+                    }
 
                 };
 
@@ -514,13 +598,13 @@ void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
                     target_path.join("krokkosbridge/krokkos_bridge.hpp"),
                     to_write_cpp,
                 )
-                .expect("Writing went wrong!");
+                .expect("Writing the C++ header file went wrong!");
 
                 fs::write(
                     target_path.join("krokkos_bridge.cpp"),
                     "#include \"krokkos_bridge.hpp\"",
                 )
-                .expect("Writing went wrong!");
+                .expect("Writing the C++ file went wrong!");
 
                 let _ = cxx_build::bridge(generated_rust_source_file);
                 println!("cargo:rerun-if-changed={}", rust_source_path.display());

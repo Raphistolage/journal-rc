@@ -1,4 +1,4 @@
-/// Structs and syn::parse::Parse implementation to properly recover the configuraitons specified in the krokkos_init_configs parameters.
+/// Structs and syn::parse::Parse implementation to properly recover the configurations specified in the krokkos_init_configs parameters.
 use syn::{LitInt, Path, Token, parenthesized, parse::ParseStream};
 
 // The data types we want to accept inside the views.
