@@ -3,7 +3,7 @@ use parser::*;
 
 use quote::{format_ident, quote};
 use std::fs;
-use syn::{Item, Token, Type, punctuated::Punctuated};
+use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 
 /// Core of the Krokkos crate.
 ///
@@ -14,6 +14,12 @@ use syn::{Item, Token, Type, punctuated::Punctuated};
 pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
     let rust_source_path = rust_source_file.as_ref();
     let out_dir = std::env::var("OUT_DIR").expect("OUT_DIR not set");
+    let out_path = std::path::Path::new(&out_dir);
+    let target_path = out_path
+        .ancestors()
+        .nth(4)
+        .expect("Cannot reach the target folder.");
+
     let content = fs::read_to_string(rust_source_path).expect("unable to read file");
     let ast = syn::parse_file(&content).expect("unable to parse file");
 
@@ -34,8 +40,9 @@ pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
                 let mut dims_impls = vec![];
                 let mut layout_impls = vec![];
                 let mut enums_decls = vec![];
-                let mut iview_types_decls = vec![];
+                let mut view_holder_types_decls = vec![];
                 let mut views_impls = vec![];
+                let mut deep_copy_matches_impls = vec![];
 
                 let mut to_write_cpp = "
 #pragma once
@@ -155,6 +162,15 @@ inline void kokkos_finalize() {{
 
                     let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
                     let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
+                    let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
+                    let fn_deep_copy_hth_ident = format_ident!("deep_copy_hth_{}", raw_extension);
+                    let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", raw_extension);
+                    let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", raw_extension);
+                    let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", raw_extension);
+
+                    let fn_get_at_args = (0..dim_val_usize)
+                        .map(|i| format_ident!("i{i}"))
+                        .collect::<Vec<Ident>>();
 
                     let host_view_holder_extension_ident = format_ident!(
                         "{}{}{}{}",
@@ -179,10 +195,19 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_create_host_ident(dimensions: Vec<usize>,s: &[#ty]) -> *mut #host_view_holder_ident;
                         #[allow(dead_code)]
                         unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#ty]) -> *mut #device_view_holder_ident;
-
+                        #[allow(dead_code)]
+                        unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #ty;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_deep_copy_hth_ident(dest: *mut #host_view_holder_ident, src: *const #host_view_holder_ident);
+                        #[allow(dead_code)]
+                        unsafe fn #fn_deep_copy_htd_ident(dest: *mut #device_view_holder_ident, src: *const #host_view_holder_ident);
+                        #[allow(dead_code)]
+                        unsafe fn #fn_deep_copy_dth_ident(dest: *mut #host_view_holder_ident, src: *const #device_view_holder_ident);
+                        #[allow(dead_code)]
+                        unsafe fn #fn_deep_copy_dtd_ident(dest: *mut #device_view_holder_ident, src: *const #device_view_holder_ident);
                     });
 
-                    iview_types_decls.push(quote! {
+                    view_holder_types_decls.push(quote! {
                         #[allow(dead_code)]
                         type #host_view_holder_ident;
                         #[allow(dead_code)]
@@ -194,8 +219,14 @@ inline void kokkos_finalize() {{
                         #device_view_holder_extension_ident(*mut #device_view_holder_ident)
                     });
 
+                    let usize_ty: Type = syn::parse_str("usize").unwrap();
+                    let index_args = (0..dim_val_usize)
+                        .map(|_| usize_ty.clone())
+                        .collect::<Vec<Type>>();
+
                     views_impls.push(quote! {
                         impl View<#ty, #dim_ty, #layout_ty, #host_mem_space_ty> {
+                            #[allow(dead_code)]
                             pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#ty]) -> Self {
                                 let dims: #dim_ty = shape.into();
                                 Self{
@@ -213,7 +244,22 @@ inline void kokkos_finalize() {{
                             }
                         }
 
+                        #[allow(unused_parens)]
+                        impl Index<(#(#index_args),*)> for View<#ty, #dim_ty, #layout_ty, #host_mem_space_ty> {
+                            type Output = #ty;
+
+                            fn index(&self, (#(#fn_get_at_args),*): (#(#index_args),*)) -> &Self::Output {
+                                match self.view_holder {
+                                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe {
+                                        #fn_get_at_ident(v as *const _, #(#fn_get_at_args),*)
+                                    },
+                                    _ => unreachable!(),
+                                }
+                            }
+                        }
+
                         impl View<#ty, #dim_ty, #layout_ty, #device_mem_space_ty> {
+                            #[allow(dead_code)]
                             pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#ty]) -> Self {
                                 let dims: #dim_ty = shape.into();
                                 Self{
@@ -228,6 +274,30 @@ inline void kokkos_finalize() {{
                                     ViewHolder::#device_view_holder_extension_ident(v) => v as *const _,
                                     _ => unreachable!(),
                                 }
+                            }
+                        }
+                    });
+                    deep_copy_matches_impls.push(quote! {
+                        ViewHolder::#host_view_holder_extension_ident(v1) => {
+                            match src.view_holder {
+                                ViewHolder::#host_view_holder_extension_ident(v2) => unsafe {
+                                    #fn_deep_copy_hth_ident(v1 as *mut _, v2 as *const _);
+                                },
+                                ViewHolder::#device_view_holder_extension_ident(v2) => unsafe {
+                                    #fn_deep_copy_dth_ident(v1 as *mut _, v2 as *const _);
+                                },
+                                _ => unreachable!()
+                            }
+                        },
+                        ViewHolder::#device_view_holder_extension_ident(v1) => {
+                            match src.view_holder {
+                                ViewHolder::#device_view_holder_extension_ident(v2) => unsafe {
+                                    #fn_deep_copy_dtd_ident(v1 as *mut _, v2 as *const _);
+                                },
+                                ViewHolder::#host_view_holder_extension_ident(v2) => unsafe {
+                                    #fn_deep_copy_htd_ident(v1 as *mut _, v2 as *const _);
+                                },
+                                _ => unreachable!()
                             }
                         }
 
@@ -250,6 +320,15 @@ inline void kokkos_finalize() {{
                         .collect::<String>();
                     create_view_dims_args.pop();
 
+                    let mut at_view_index_args = (0..dim_val_usize)
+                        .map(|i| format!("size_t i{},", i))
+                        .collect::<String>();
+                    at_view_index_args.pop();
+                    let mut at_view_index = (0..dim_val_usize)
+                        .map(|i| format!("i{},", i))
+                        .collect::<String>();
+                    at_view_index.pop();
+
                     to_write_cpp.push_str(&format!(
                         "
 
@@ -261,6 +340,11 @@ struct ViewHolder_{host_extension} {{
     {kokkos_host_view_ty_str} get_view() const {{
         return view;
     }}
+
+    const {cpp_type}& at ({at_view_index_args}) const {{
+        return view({at_view_index});
+    }}
+
 }};
 
 ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
@@ -270,6 +354,9 @@ ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dime
     return new ViewHolder_{host_extension}(host_view);
 }}
 
+const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view, {at_view_index_args}) {{
+    return view->at({at_view_index});
+}}
 
 struct ViewHolder_{device_extension} {{
     {kokkos_device_view_ty_str} view; 
@@ -288,6 +375,22 @@ ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> 
     Kokkos::deep_copy(device_view, rust_view);
     return new ViewHolder_{device_extension}(device_view);
 }}
+
+void deep_copy_hth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{host_extension}* src) {{
+    Kokkos::deep_copy(dest->get_view(), src->get_view());
+}}
+
+void deep_copy_dth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{device_extension}* src) {{
+    Kokkos::deep_copy(dest->get_view(), src->get_view());
+}}
+
+void deep_copy_htd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{host_extension}* src) {{
+    Kokkos::deep_copy(dest->get_view(), src->get_view());
+}}
+
+void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{device_extension}* src) {{
+    Kokkos::deep_copy(dest->get_view(), src->get_view());
+}}
 "));
                 }
 
@@ -301,7 +404,7 @@ ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> 
                             fn kokkos_initialize();
                             fn kokkos_finalize();
 
-                            #(#iview_types_decls)*
+                            #(#view_holder_types_decls)*
 
                             #(#func_decls)*
                         }
@@ -309,6 +412,7 @@ ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> 
 
                     pub use krokkos_bridge::*;
                     use std::fmt::Debug;
+                    use std::ops::Index;
                     use std::marker::PhantomData;
 
                     pub trait DTType: Debug + Default + Clone + Copy {}
@@ -381,29 +485,43 @@ ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> 
 
                     #(#views_impls)*
 
+                    #[allow(unreachable_patterns, dead_code)]
+                    pub fn deep_copy<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(dest: &mut View<T,D,L, M1>, src: &View<T,D,L, M2>) {
+                        match dest.view_holder {
+                            #(#deep_copy_matches_impls),*
+                        }
+                    }
+
+
                 };
 
-                if !std::fs::exists(format!("{}/../../../../krokkosbridge", out_dir)).unwrap() {
+                if !target_path.join("krokkosbridge").exists() {
                     println!("cargo:warning=Creating krokkosbridge folder");
-                    std::fs::create_dir(format!("{}/../../../../krokkosbridge", out_dir)).unwrap();
+                    std::fs::create_dir(target_path.join("krokkosbridge"))
+                        .expect("Error when creating the krokkosbridge folder.");
                 }
 
                 let to_write_rust = tokens.to_string();
 
-                let generated_rust_source_file = std::path::Path::new(&out_dir)
-                    .join("../../../../krokkosbridge/krokkos_bridge.rs");
+                let generated_rust_source_file =
+                    target_path.join("krokkosbridge/krokkos_bridge.rs");
                 fs::write(generated_rust_source_file.clone(), to_write_rust)
-                    .expect("Writing went wrong!");
+                    .expect("Writing of Rust file went wrong!");
 
                 to_write_cpp.push('}');
-                let out_path = std::path::Path::new(&out_dir).join("../../../../krokkosbridge/");
-                fs::write(out_path.join("krokkos_bridge.hpp"), to_write_cpp)
-                    .expect("Writing went wrong!");
+
                 fs::write(
-                    out_path.join("krokkos_bridge.cpp"),
+                    target_path.join("krokkosbridge/krokkos_bridge.hpp"),
+                    to_write_cpp,
+                )
+                .expect("Writing went wrong!");
+
+                fs::write(
+                    target_path.join("krokkos_bridge.cpp"),
                     "#include \"krokkos_bridge.hpp\"",
                 )
                 .expect("Writing went wrong!");
+
                 let _ = cxx_build::bridge(generated_rust_source_file);
                 println!("cargo:rerun-if-changed={}", rust_source_path.display());
             }
