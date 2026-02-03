@@ -12,13 +12,9 @@ fn main() {
         );
         println!("Views created.");
 
-        let mut v3 = ffi::create_mirror(ffi::HostSpace(), &v1);
+        let v3 = ffi::create_mirror_view_and_copy(ffi::HostSpace(), &v1);
 
-        println!("Mirror view created.");
-
-        ffi::deep_copy(&mut v3, &v1);
-
-        println!("Deep copy done.");
+        println!("Mirror view created and copied.");
 
         assert_eq!(v3[(0, 0)], 1.0);
     }
