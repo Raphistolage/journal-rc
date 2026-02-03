@@ -10,10 +10,6 @@ fn main() {
             &[2, 3],
             &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
         );
-        let mut v2 = ffi::View::<f64, ffi::Dim2, ffi::LayoutRight, ffi::HostSpace>::from_shape(
-            &[2, 3],
-            &[2.0, 2.0, 3.0, 4.0, 5.0, 6.0],
-        );
         println!("Views created.");
 
         let mut v3 = ffi::create_mirror(ffi::HostSpace(), &v1);
