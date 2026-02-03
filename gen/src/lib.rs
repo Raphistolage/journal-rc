@@ -14,6 +14,12 @@ use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
     let rust_source_path = rust_source_file.as_ref();
     let out_dir = std::env::var("OUT_DIR").expect("OUT_DIR not set");
+    let out_path = std::path::Path::new(&out_dir);
+    let target_path = out_path
+        .ancestors()
+        .nth(4)
+        .expect("Cannot reach the target folder.");
+
     let content = fs::read_to_string(rust_source_path).expect("unable to read file");
     let ast = syn::parse_file(&content).expect("unable to parse file");
 
@@ -489,27 +495,33 @@ void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
 
                 };
 
-                if !std::fs::exists(format!("{}/../../../../krokkosbridge", out_dir)).unwrap() {
+                if !target_path.join("krokkosbridge").exists() {
                     println!("cargo:warning=Creating krokkosbridge folder");
-                    std::fs::create_dir(format!("{}/../../../../krokkosbridge", out_dir)).unwrap();
+                    std::fs::create_dir(target_path.join("krokkosbridge"))
+                        .expect("Error when creating the krokkosbridge folder.");
                 }
 
                 let to_write_rust = tokens.to_string();
 
-                let generated_rust_source_file = std::path::Path::new(&out_dir)
-                    .join("../../../../krokkosbridge/krokkos_bridge.rs");
+                let generated_rust_source_file =
+                    target_path.join("krokkosbridge/krokkos_bridge.rs");
                 fs::write(generated_rust_source_file.clone(), to_write_rust)
-                    .expect("Writing went wrong!");
+                    .expect("Writing of Rust file went wrong!");
 
                 to_write_cpp.push('}');
-                let out_path = std::path::Path::new(&out_dir).join("../../../../krokkosbridge/");
-                fs::write(out_path.join("krokkos_bridge.hpp"), to_write_cpp)
-                    .expect("Writing went wrong!");
+
                 fs::write(
-                    out_path.join("krokkos_bridge.cpp"),
+                    target_path.join("krokkosbridge/krokkos_bridge.hpp"),
+                    to_write_cpp,
+                )
+                .expect("Writing went wrong!");
+
+                fs::write(
+                    target_path.join("krokkos_bridge.cpp"),
                     "#include \"krokkos_bridge.hpp\"",
                 )
                 .expect("Writing went wrong!");
+            
                 let _ = cxx_build::bridge(generated_rust_source_file);
                 println!("cargo:rerun-if-changed={}", rust_source_path.display());
             }
