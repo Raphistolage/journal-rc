@@ -44,6 +44,7 @@ pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
                 let mut views_impls = vec![];
                 let mut deep_copy_matches_impls = vec![];
                 let mut create_mirror_matches_impls = vec![];
+                let mut create_mirror_view_matches_impls = vec![];
 
                 let mut to_write_cpp = "
 #pragma once
@@ -176,6 +177,14 @@ inline void kokkos_finalize() {{
                         format_ident!("create_mirror_htd_{}", raw_extension);
                     let fn_create_mirror_dtd_ident =
                         format_ident!("create_mirror_dtd_{}", raw_extension);
+                    let fn_create_mirror_view_hth_ident =
+                        format_ident!("create_mirror_view_hth_{}", raw_extension);
+                    let fn_create_mirror_view_dth_ident =
+                        format_ident!("create_mirror_view_dth_{}", raw_extension);
+                    let fn_create_mirror_view_htd_ident =
+                        format_ident!("create_mirror_view_htd_{}", raw_extension);
+                    let fn_create_mirror_view_dtd_ident =
+                        format_ident!("create_mirror_view_dtd_{}", raw_extension);
 
                     let fn_get_at_args = (0..dim_val_usize)
                         .map(|i| format_ident!("i{i}"))
@@ -222,6 +231,14 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_create_mirror_htd_ident(src: *const #host_view_holder_ident) -> *mut #device_view_holder_ident;
                         #[allow(dead_code)]
                         unsafe fn #fn_create_mirror_dtd_ident(src: *const #device_view_holder_ident) -> *mut #device_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_view_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_view_dth_ident(src: *const #device_view_holder_ident) -> *mut #host_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_view_htd_ident(src: *const #host_view_holder_ident) -> *mut #device_view_holder_ident;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_create_mirror_view_dtd_ident(src: *const #device_view_holder_ident) -> *mut #device_view_holder_ident;
                     });
 
                     view_holder_types_decls.push(quote! {
@@ -343,6 +360,29 @@ inline void kokkos_finalize() {{
                         }
                     });
 
+                    create_mirror_view_matches_impls.push(quote! {
+                        ViewHolder::#host_view_holder_extension_ident(v) => {
+                            match mem_space {
+                                MemSpace::HostSpace => unsafe {
+                                    ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_view_hth_ident(v as *const _))
+                                },
+                                MemSpace::DeviceSpace => unsafe {
+                                    ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_view_htd_ident(v as *const _))
+                                },
+                            }
+                        },
+                        ViewHolder::#device_view_holder_extension_ident(v) => {
+                            match mem_space {
+                                MemSpace::HostSpace => unsafe {
+                                    ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_view_dth_ident(v as *const _))
+                                },
+                                MemSpace::DeviceSpace => unsafe {
+                                    ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_view_dtd_ident(v as *const _))
+                                },
+                            }
+                        }
+                    });
+
                     let kokkos_host_view_ty_str = format!(
                         "Kokkos::View<{}{}, Kokkos::{}, Kokkos::HostSpace>",
                         cpp_type, kokkos_dim_stars, layout_str,
@@ -449,6 +489,26 @@ ViewHolder_{device_extension}* create_mirror_htd_{raw_extension}(const ViewHolde
 
 ViewHolder_{device_extension}* create_mirror_dtd_{raw_extension}(const ViewHolder_{device_extension}* src) {{
     auto mirror_view = Kokkos::create_mirror(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
+    return new ViewHolder_{device_extension}(mirror_view);
+}}
+
+ViewHolder_{host_extension}* create_mirror_view_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror_view(Kokkos::HostSpace(), src->get_view());
+    return new ViewHolder_{host_extension}(mirror_view);
+}}
+
+ViewHolder_{host_extension}* create_mirror_view_dth_{raw_extension}(const ViewHolder_{device_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror_view(Kokkos::HostSpace(), src->get_view());
+    return new ViewHolder_{host_extension}(mirror_view);
+}}
+
+ViewHolder_{device_extension}* create_mirror_view_htd_{raw_extension}(const ViewHolder_{host_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror_view(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
+    return new ViewHolder_{device_extension}(mirror_view);
+}}
+
+ViewHolder_{device_extension}* create_mirror_view_dtd_{raw_extension}(const ViewHolder_{device_extension}* src) {{
+    auto mirror_view = Kokkos::create_mirror_view(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
     return new ViewHolder_{device_extension}(mirror_view);
 }}
 "));
@@ -571,6 +631,18 @@ ViewHolder_{device_extension}* create_mirror_dtd_{raw_extension}(const ViewHolde
                         View::<T,D,L,M2>{
                             view_holder: match src.view_holder {
                                 #(#create_mirror_matches_impls),*
+                            },
+                            _marker: PhantomData,
+                        }
+
+                    }
+
+                    #[allow(unreachable_patterns, dead_code)]
+                    pub fn create_mirror_view<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(memory_space: M2, src: &View<T,D,L,M1>) ->  View<T,D,L,M2> {
+                        let mem_space = memory_space.to_mem_space();
+                        View::<T,D,L,M2>{
+                            view_holder: match src.view_holder {
+                                #(#create_mirror_view_matches_impls),*
                             },
                             _marker: PhantomData,
                         }
