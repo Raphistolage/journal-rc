@@ -598,13 +598,13 @@ ViewHolder_{device_extension}* create_mirror_dtd_{raw_extension}(const ViewHolde
                     target_path.join("krokkosbridge/krokkos_bridge.hpp"),
                     to_write_cpp,
                 )
-                .expect("Writing went wrong!");
+                .expect("Writing the C++ header file went wrong!");
 
                 fs::write(
                     target_path.join("krokkos_bridge.cpp"),
                     "#include \"krokkos_bridge.hpp\"",
                 )
-                .expect("Writing went wrong!");
+                .expect("Writing the C++ file went wrong!");
 
                 let _ = cxx_build::bridge(generated_rust_source_file);
                 println!("cargo:rerun-if-changed={}", rust_source_path.display());
