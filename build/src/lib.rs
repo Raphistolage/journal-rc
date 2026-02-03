@@ -39,6 +39,14 @@ pub fn build(rust_source_file: impl AsRef<Path>) {
     let mut dst_config = Config::new(format!("{}/build/cmake", KROKKOS_CRATE_ROOT));
     let modified_dst_config = dst_config
         .configure_arg("-DCMAKE_BUILD_TYPE=Release")
+        .configure_arg(format!(
+            "-DKokkos_ENABLE_OPENMP:BOOL={}",
+            cfg!(feature = "omp").to_string().to_uppercase()
+        ))
+        .configure_arg(format!(
+            "-DKokkos_ENABLE_CUDA:BOOL={}",
+            cfg!(feature = "cuda").to_string().to_uppercase()
+        ))
         .configure_arg(format!("-DTARGET_DIR={}", target_path.display()))
         .configure_arg(format!(
             "-DPKG_NAME={}",
@@ -46,17 +54,12 @@ pub fn build(rust_source_file: impl AsRef<Path>) {
         ))
         .pic(true);
 
-    // FIXME : To be removed when linking with pre-installed user's Kokkos version.
-    // -------------------------------------------------------
-    #[cfg(feature = "omp")]
-    let final_dst_config = modified_dst_config.configure_arg("-DKokkos_ENABLE_OPENMP=ON");
-    #[cfg(feature = "cuda")]
-    let final_dst_config = modified_dst_config.configure_arg("-DKokkos_ENABLE_CUDA=ON");
-    // -------------------------------------------------------
-
-    let dst = final_dst_config.build();
+    let dst = modified_dst_config.build();
 
     println!("cargo:rustc-link-search=native={}", dst.display());
     println!("cargo:rustc-link-lib=krokkos");
-    println!("cargo:rustc-link-arg=-Wl,-rpath={}", dst.display());
+
+    if cfg!(target_os = "linux") {
+        println!("cargo:rustc-link-arg=-Wl,-rpath={}", dst.display());
+    }
 }
