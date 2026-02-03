@@ -1,7 +1,6 @@
 /// Structs and syn::parse::Parse implementation to properly recover the configuraitons specified in the krokkos_init_configs parameters.
 use syn::{LitInt, Path, Token, parenthesized, parse::ParseStream};
 
-
 // The data types we want to accept inside the views.
 // This is subject to change.
 #[derive(Debug, PartialEq)]
@@ -18,6 +17,7 @@ pub enum ViewDataType {
     U8,
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl ToString for ViewDataType {
     fn to_string(&self) -> String {
         match self {
@@ -123,6 +123,7 @@ impl syn::parse::Parse for Dimension {
     }
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl ToString for Dimension {
     fn to_string(&self) -> String {
         match self {
@@ -196,6 +197,7 @@ impl syn::parse::Parse for Layout {
     }
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl ToString for Layout {
     fn to_string(&self) -> String {
         match self {
@@ -215,6 +217,7 @@ pub enum MemSpace {
     DeviceSpace,
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl ToString for MemSpace {
     fn to_string(&self) -> String {
         match self {
