@@ -77,6 +77,7 @@ mod tests {
         assert_eq!(v1.data(), v3.data());
     }
 
+	#[test]
     fn test_view_creation_host() {
         initialize();
         let _v = ffi::View::<f64, ffi::Dim2, ffi::LayoutRight, ffi::HostSpace>::from_shape(
