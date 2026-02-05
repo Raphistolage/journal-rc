@@ -12,11 +12,16 @@ fn main() {
         );
         println!("Views created.");
 
-        let v3 = ffi::create_mirror_view_and_copy(ffi::HostSpace(), &v1);
+        let v2 = ffi::create_mirror_view_and_copy(ffi::HostSpace(), &v1);
 
         println!("Mirror view created and copied.");
 
-        assert_eq!(v3[(0, 0)], 1.0);
+        assert_eq!(v2[(0, 0)], 1.0);
+
+        let d1 = v2.extent(0).unwrap();
+        let d2 = v2.extent(1).unwrap();
+
+        println!("Extents of v2 : {d1}, {d2}");
     }
 
     ffi::kokkos_finalize();

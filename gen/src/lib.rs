@@ -299,6 +299,8 @@ inline void kokkos_finalize() {{
                                     _ => unreachable!(),
                                 }
                             }
+
+                            #[allow(dead_code)]
                             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                                 if dim < #dim_ty::NDIM {
                                     match self.view_holder {
