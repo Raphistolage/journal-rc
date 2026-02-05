@@ -302,11 +302,11 @@ inline void kokkos_finalize() {{
                             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                                 if dim < #dim_ty::NDIM {
                                     match self.view_holder {
-                                        ViewHolder::#host_view_holder_extension_ident(v) => Ok(unsafe{#fn_extent_host_ident(v as *const _, dim as i32)}),
+                                        ViewHolder::#host_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_host_ident(v as *const _, dim as i32)}),
                                         _ => unreachable!(),
                                     }
-                                }else {
-                                    Err("Out of scope extent.")
+                                } else {
+                                    Err("Extent dimension out of range.")
                                 }
                             }
                         }
@@ -330,7 +330,7 @@ inline void kokkos_finalize() {{
                             pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#ty]) -> Self {
                                 let dims: #dim_ty = shape.into();
                                 Self{
-                                    view_holder: ViewHolder::#device_view_holder_extension_ident(unsafe{#fn_create_device_ident(dims.into(), data)}),
+                                    view_holder: ViewHolder::#device_view_holder_extension_ident(unsafe {#fn_create_device_ident(dims.into(), data)}),
                                     _marker: PhantomData,
                                 }
                             }
@@ -347,11 +347,11 @@ inline void kokkos_finalize() {{
                             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                                 if dim < #dim_ty::NDIM {
                                     match self.view_holder {
-                                        ViewHolder::#device_view_holder_extension_ident(v) => Ok(unsafe{#fn_extent_device_ident(v as *const _, dim as i32)}),
+                                        ViewHolder::#device_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_device_ident(v as *const _, dim as i32)}),
                                         _ => unreachable!(),
                                     }
-                                }else {
-                                    Err("Out of scope extent.")
+                                } else {
+                                    Err("Extent dimension out of range.")
                                 }
                             }
                         }
@@ -506,7 +506,7 @@ const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* vie
     return view->at({at_view_index});
 }}
 
-size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim) {{ 
+size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim) {{
     return view->get_view().extent(dim);
 }}
 
@@ -528,7 +528,7 @@ ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> 
     return new ViewHolder_{device_extension}(device_view);
 }}
 
-size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int dim) {{ 
+size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int dim) {{
     return view->get_view().extent(dim);
 }}
 
@@ -754,7 +754,7 @@ ViewHolder_{device_extension}* create_mirror_view_and_copy_dtd_{raw_extension}(c
                             },
                             _marker: PhantomData,
                         }
-                        
+
                     }
 
                 };
