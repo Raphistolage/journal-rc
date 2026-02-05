@@ -293,7 +293,7 @@ inline void kokkos_finalize() {{
                             pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#ty]) -> Self {
                                 let dims: #dim_ty = shape.into();
                                 Self{
-                                    view_holder: ViewHolder::#host_view_holder_extension_ident(unsafe{#fn_create_host_ident(dims.into(), data)}),
+                                    view_holder: ViewHolder::#host_view_holder_extension_ident(unsafe {#fn_create_host_ident(dims.into(), data)}),
                                     _marker: PhantomData,
                                 }
                             }
@@ -320,7 +320,7 @@ inline void kokkos_finalize() {{
                             #[allow(dead_code)]
                             pub fn data(&self) -> *const #ty {
                                 match self.view_holder {
-                                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe{#fn_data_host_ident(v as *const _)},
+                                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe {#fn_data_host_ident(v as *const _)},
                                     _ => unreachable!(),
                                 }
                             }
@@ -373,7 +373,7 @@ inline void kokkos_finalize() {{
                             #[allow(dead_code)]
                             pub fn data(&self) -> *const #ty {
                                 match self.view_holder {
-                                    ViewHolder::#device_view_holder_extension_ident(v) => unsafe{#fn_data_device_ident(v as *const _)},
+                                    ViewHolder::#device_view_holder_extension_ident(v) => unsafe {#fn_data_device_ident(v as *const _)},
                                     _ => unreachable!(),
                                 }
                             }
