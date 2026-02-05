@@ -19,7 +19,7 @@ impl DeepCopyConfig {
         );
         let raw_view_holder_extension = format!(
             "{}{}{}",
-            data_type.to_string(),
+            data_type.to_string().to_uppercase(),
             dimension.to_string(),
             layout.to_string()
         );
