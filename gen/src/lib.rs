@@ -1,8 +1,8 @@
 mod gen_types;
 mod parser;
 
+use gen_types::DeepCopyConfig;
 use parser::*;
-use gen_types::{DeepCopyConfig};
 
 use quote::{format_ident, quote};
 use std::fs;
@@ -376,7 +376,7 @@ inline void kokkos_finalize() {{
                             }
                         }
                     });
-                    
+
                     deep_copy_matches_impls.push(quote! {
                         #deep_copy_match_config
                     });

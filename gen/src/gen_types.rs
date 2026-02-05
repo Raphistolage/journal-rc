@@ -37,19 +37,19 @@ impl DeepCopyConfig {
         DeepCopyConfig {
             match_config: DeepCopyMatchConfig {
                 raw_extension: raw_extension.clone(),
-                host_view_holder_extension_ident: host_view_holder_extension_ident,
-                device_view_holder_extension_ident: device_view_holder_extension_ident,
+                host_view_holder_extension_ident,
+                device_view_holder_extension_ident,
             },
             decls_config: DeepCopyDeclsConfig {
                 raw_extension: raw_extension.clone(),
-                host_view_holder_ident: host_view_holder_ident,
-                device_view_holder_ident: device_view_holder_ident,
+                host_view_holder_ident,
+                device_view_holder_ident,
             },
             cpp_config: DeepCopyCPPConfig {
-                raw_extension: raw_extension,
-                host_extension: host_extension,
-                device_extension: device_extension,
-            }
+                raw_extension,
+                host_extension,
+                device_extension,
+            },
         }
     }
 }
@@ -102,8 +102,8 @@ impl ToTokens for DeepCopyMatchConfig {
 
 pub struct DeepCopyDeclsConfig {
     raw_extension: String,
-    host_view_holder_ident:  Ident,
-    device_view_holder_ident:  Ident,
+    host_view_holder_ident: Ident,
+    device_view_holder_ident: Ident,
 }
 
 impl ToTokens for DeepCopyDeclsConfig {
@@ -130,9 +130,9 @@ impl ToTokens for DeepCopyDeclsConfig {
 }
 
 pub struct DeepCopyCPPConfig {
-    raw_extension:  String,
-    host_extension:  String,
-    device_extension:  String,
+    raw_extension: String,
+    host_extension: String,
+    device_extension: String,
 }
 
 #[allow(clippy::to_string_trait_impl)]
@@ -141,7 +141,7 @@ impl ToString for DeepCopyCPPConfig {
         let raw_extension = &self.raw_extension;
         let host_extension = &self.host_extension;
         let device_extension = &self.device_extension;
-        String::from(format!(
+        format!(
 "
 void deep_copy_hth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{host_extension}* src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
@@ -158,6 +158,6 @@ void deep_copy_htd_{raw_extension}(ViewHolder_{device_extension}* dest, const Vi
 void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{device_extension}* src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
 }}"
-        ))
+        )
     }
 }
