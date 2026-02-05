@@ -12,21 +12,12 @@ fn main() {
         );
         println!("Views created.");
 
-        let mut v3 = ffi::create_mirror(ffi::HostSpace(), &v1);
+        let v2 = ffi::create_mirror_view_and_copy(ffi::HostSpace(), &v1);
 
-        println!("Mirror view created.");
+        let d1 = v2.extent(0).unwrap();
+        let d2 = v2.extent(1).unwrap();
 
-        ffi::deep_copy(&mut v3, &v1);
-
-        println!("Mirror view created and copied.");
-
-        assert_eq!(v3[(0, 0)], 1.0);
-
-        // Create mirror_view_and_copy
-        let v4 = ffi::create_mirror_view_and_copy(ffi::HostSpace(), &v1);
-        println!("Mirror view with create_mirror_view_and_copy.");
-
-        assert_eq!(v4[(0, 0)], 1.0);
+        println!("Extents of v2 : {d1}, {d2}");
     }
 
     ffi::kokkos_finalize();
@@ -80,6 +71,19 @@ mod tests {
         assert_eq!(v[(1, 1)], 5.0);
         assert_eq!(v[(1, 2)], 6.0);
     }
+	
+    #[test]
+    fn test_view_extent() {
+      initialize();
+      let v = ffi::View::<f64, ffi::Dim2, ffi::LayoutRight, ffi::HostSpace>::from_shape(
+				&[2, 3],
+       	&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+			);
+			assert!(v.extent(0).is_ok_and(|d| d == 2));
+      assert!(v.extent(1).is_ok_and(|d| d == 3));
+      assert!(v.extent(2).is_err());
+    }
+  
 
     #[test]
     fn test_deep_copy_host_to_host() {
