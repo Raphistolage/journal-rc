@@ -1,7 +1,7 @@
-mod gen_types;
+mod deep_copy_gen;
 mod parser;
 
-use gen_types::DeepCopyConfig;
+use deep_copy_gen::DeepCopyConfig;
 use parser::*;
 
 use quote::{format_ident, quote};
