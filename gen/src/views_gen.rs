@@ -188,7 +188,7 @@ impl ToTokens for ViewFuncDeclsConfig {
             #[allow(dead_code)]
             unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#data_type]) -> *mut #device_view_holder_ident;
             #[allow(dead_code)]
-            unsafe fn #fn_get_at_ident(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) ->  #data_type;
+            unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #data_type;
             #[allow(dead_code)]
             unsafe fn #fn_extent_host_ident(view: *const #host_view_holder_ident, dim: i32) -> usize;
             #[allow(dead_code)]
