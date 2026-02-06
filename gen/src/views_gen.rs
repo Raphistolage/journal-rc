@@ -1,3 +1,4 @@
+use crate::parser::{Dimension, Layout, ToCppTypeStr, ViewDataType};
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::{Ident, Type};
@@ -11,8 +12,72 @@ pub struct ViewConfig {
 }
 
 impl ViewConfig {
-    pub fn new() -> Self {
-        todo!()
+    pub fn new(data_type: &ViewDataType, dimension: &Dimension, layout: &Layout) -> Self {
+        let raw_extension = format!(
+            "{}_{}_{}",
+            data_type.to_string(),
+            dimension.to_string(),
+            layout.to_string()
+        );
+        let raw_view_holder_extension = format!(
+            "{}{}{}",
+            data_type.to_string().to_uppercase(),
+            dimension.to_string(),
+            layout.to_string()
+        );
+        let host_extension = format!("{}_HostSpace", raw_extension);
+        let device_extension = format!("{}_DeviceSpace", raw_extension);
+
+        let host_view_holder_extension_ident =
+            format_ident!("{}HostSpace", raw_view_holder_extension);
+        let host_view_holder_ident = format_ident!("ViewHolder_{}", &host_extension);
+
+        let device_view_holder_extension_ident =
+            format_ident!("{}DeviceSpace", raw_view_holder_extension);
+        let device_view_holder_ident = format_ident!("ViewHolder_{}", &device_extension);
+
+        let cpp_type = data_type.cpp_type();
+        let data_type: Ident = syn::parse_str(&data_type.to_string()).unwrap();
+        let layout_string = layout.to_string();
+        let layout: Ident = syn::parse_str(&layout.to_string()).unwrap();
+
+        ViewConfig {
+            types_config: ViewHolderTypesConfig {
+                host_view_holder_ident: host_view_holder_ident.clone(),
+                device_view_holder_ident: device_view_holder_ident.clone(),
+            },
+            enum_config: ViewEnumConfig {
+                host_view_holder_ident: host_view_holder_ident.clone(),
+                device_view_holder_ident: device_view_holder_ident.clone(),
+                host_view_holder_extension_ident: host_view_holder_extension_ident.clone(),
+                device_view_holder_extension_ident: device_view_holder_extension_ident.clone(),
+            },
+            decls_config: ViewFuncDeclsConfig {
+                raw_extension: raw_extension.clone(),
+                data_type: data_type.clone(),
+                dim: dimension.into(),
+                host_view_holder_ident: host_view_holder_ident.clone(),
+                device_view_holder_ident: device_view_holder_ident.clone(),
+            },
+            impls_config: ViewImplConfig {
+                raw_extension: raw_extension.clone(),
+                data_type,
+                dim: dimension.into(),
+                layout,
+                host_view_holder_ident: host_view_holder_ident.clone(),
+                device_view_holder_ident: device_view_holder_ident.clone(),
+                host_view_holder_extension_ident,
+                device_view_holder_extension_ident,
+            },
+            cpp_config: ViewCPPConfig {
+                raw_extension,
+                cpp_type,
+                dim: dimension.into(),
+                layout: layout_string,
+                host_extension,
+                device_extension,
+            },
+        }
     }
 }
 
