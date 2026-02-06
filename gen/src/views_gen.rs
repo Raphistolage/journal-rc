@@ -60,7 +60,7 @@ impl ViewConfig {
                 device_view_holder_ident: device_view_holder_ident.clone(),
             },
             impls_config: ViewImplConfig {
-                raw_extension: raw_extension.clone(),
+                raw_extension,
                 data_type,
                 dim: dimension.into(),
                 layout,
@@ -70,7 +70,6 @@ impl ViewConfig {
                 device_view_holder_extension_ident,
             },
             cpp_config: ViewCPPConfig {
-                raw_extension,
                 cpp_type,
                 dim: dimension.into(),
                 layout: layout_string,
@@ -315,7 +314,6 @@ impl ToTokens for ViewImplConfig {
 }
 
 pub struct ViewCPPConfig {
-    pub raw_extension: String,
     pub cpp_type: String,
     pub dim: usize,
     pub layout: String,
