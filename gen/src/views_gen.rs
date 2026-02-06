@@ -36,10 +36,23 @@ impl ViewConfig {
             format_ident!("{}DeviceSpace", raw_view_holder_extension);
         let device_view_holder_ident = format_ident!("ViewHolder_{}", &device_extension);
 
+        let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
+        let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
+        let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
+        let fn_extent_host_ident = format_ident!("extent_{}", host_extension);
+        let fn_extent_device_ident = format_ident!("extent_{}", device_extension);
+        let fn_data_host_ident = format_ident!("data_{}", host_extension);
+        let fn_data_device_ident = format_ident!("data_{}", device_extension);
+
         let cpp_type = data_type.cpp_type();
         let data_type: Ident = syn::parse_str(&data_type.to_string()).unwrap();
-        let layout_string = layout.to_string();
         let layout: Ident = syn::parse_str(&layout.to_string()).unwrap();
+
+        let dim = dimension.into();
+
+        let fn_get_at_args = (0..dim)
+            .map(|i| format_ident!("i{i}"))
+            .collect::<Vec<Ident>>();
 
         ViewConfig {
             types_config: ViewHolderTypesConfig {
@@ -53,26 +66,39 @@ impl ViewConfig {
                 device_view_holder_extension_ident: device_view_holder_extension_ident.clone(),
             },
             decls_config: ViewFuncDeclsConfig {
-                raw_extension: raw_extension.clone(),
                 data_type: data_type.clone(),
-                dim: dimension.into(),
                 host_view_holder_ident: host_view_holder_ident.clone(),
                 device_view_holder_ident: device_view_holder_ident.clone(),
+                fn_create_host_ident: fn_create_host_ident.clone(),
+                fn_create_device_ident: fn_create_device_ident.clone(),
+                fn_get_at_ident: fn_get_at_ident.clone(),
+                fn_extent_host_ident: fn_extent_host_ident.clone(),
+                fn_extent_device_ident: fn_extent_device_ident.clone(),
+                fn_data_host_ident: fn_data_host_ident.clone(),
+                fn_data_device_ident: fn_data_device_ident.clone(),
+                fn_get_at_args: fn_get_at_args.clone(),
             },
             impls_config: ViewImplConfig {
-                raw_extension,
                 data_type,
-                dim: dimension.into(),
-                layout,
-                host_view_holder_ident: host_view_holder_ident.clone(),
-                device_view_holder_ident: device_view_holder_ident.clone(),
+                dim,
+                layout: layout.clone(),
+                host_view_holder_ident,
+                device_view_holder_ident,
                 host_view_holder_extension_ident,
                 device_view_holder_extension_ident,
+                fn_create_host_ident,
+                fn_create_device_ident,
+                fn_get_at_ident,
+                fn_extent_host_ident,
+                fn_extent_device_ident,
+                fn_data_host_ident,
+                fn_data_device_ident,
+                fn_get_at_args,
             },
             cpp_config: ViewCPPConfig {
                 cpp_type,
-                dim: dimension.into(),
-                layout: layout_string,
+                dim,
+                layout_string: layout.to_string(),
                 host_extension,
                 device_extension,
             },
@@ -127,35 +153,34 @@ impl ToTokens for ViewEnumConfig {
 }
 
 pub struct ViewFuncDeclsConfig {
-    pub raw_extension: String,
     pub data_type: Ident,
-    pub dim: usize,
     pub host_view_holder_ident: Ident,
     pub device_view_holder_ident: Ident,
+    pub fn_create_host_ident: Ident,
+    pub fn_create_device_ident: Ident,
+    pub fn_get_at_ident: Ident,
+    pub fn_extent_host_ident: Ident,
+    pub fn_extent_device_ident: Ident,
+    pub fn_data_host_ident: Ident,
+    pub fn_data_device_ident: Ident,
+    pub fn_get_at_args: Vec<Ident>,
 }
 
 impl ToTokens for ViewFuncDeclsConfig {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let raw_extension = &self.raw_extension;
         let data_type = &self.data_type;
-        let dim = &self.dim;
         let host_view_holder_ident = &self.host_view_holder_ident;
         let device_view_holder_ident = &self.device_view_holder_ident;
 
-        let host_extension = format!("{}_HostSpace", raw_extension);
-        let device_extension = format!("{}_DeviceSpace", raw_extension);
+        let fn_create_host_ident = &self.fn_create_host_ident;
+        let fn_create_device_ident = &self.fn_create_device_ident;
+        let fn_get_at_ident = &self.fn_get_at_ident;
+        let fn_extent_host_ident = &self.fn_extent_host_ident;
+        let fn_extent_device_ident = &self.fn_extent_device_ident;
+        let fn_data_host_ident = &self.fn_data_host_ident;
+        let fn_data_device_ident = &self.fn_data_device_ident;
 
-        let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
-        let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
-        let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
-        let fn_extent_host_ident = format_ident!("extent_{}", host_extension);
-        let fn_extent_device_ident = format_ident!("extent_{}", device_extension);
-        let fn_data_host_ident = format_ident!("data_{}", host_extension);
-        let fn_data_device_ident = format_ident!("data_{}", device_extension);
-
-        let fn_get_at_args = (0..*dim)
-            .map(|i| format_ident!("i{i}"))
-            .collect::<Vec<Ident>>();
+        let fn_get_at_args = &self.fn_get_at_args;
 
         tokens.append(Group::new(Delimiter::None, quote! {
             #[allow(dead_code)]
@@ -163,7 +188,7 @@ impl ToTokens for ViewFuncDeclsConfig {
             #[allow(dead_code)]
             unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#data_type]) -> *mut #device_view_holder_ident;
             #[allow(dead_code)]
-            unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #data_type;
+            unsafe fn #fn_get_at_ident(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) ->  #data_type;
             #[allow(dead_code)]
             unsafe fn #fn_extent_host_ident(view: *const #host_view_holder_ident, dim: i32) -> usize;
             #[allow(dead_code)]
@@ -177,7 +202,6 @@ impl ToTokens for ViewFuncDeclsConfig {
 }
 
 pub struct ViewImplConfig {
-    pub raw_extension: String,
     pub data_type: Ident,
     pub dim: usize,
     pub layout: Ident,
@@ -185,11 +209,18 @@ pub struct ViewImplConfig {
     pub device_view_holder_ident: Ident,
     pub host_view_holder_extension_ident: Ident,
     pub device_view_holder_extension_ident: Ident,
+    pub fn_create_host_ident: Ident,
+    pub fn_create_device_ident: Ident,
+    pub fn_get_at_ident: Ident,
+    pub fn_extent_host_ident: Ident,
+    pub fn_extent_device_ident: Ident,
+    pub fn_data_host_ident: Ident,
+    pub fn_data_device_ident: Ident,
+    pub fn_get_at_args: Vec<Ident>,
 }
 
 impl ToTokens for ViewImplConfig {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let raw_extension = &self.raw_extension;
         let data_type = &self.data_type;
         let dim_ty: Type = syn::parse_str(&format!("Dim{}", self.dim)).unwrap();
         let layout = &self.layout;
@@ -198,25 +229,18 @@ impl ToTokens for ViewImplConfig {
         let host_view_holder_extension_ident = &self.host_view_holder_extension_ident;
         let device_view_holder_extension_ident = &self.device_view_holder_extension_ident;
 
-        let host_extension = format!("{}_HostSpace", raw_extension);
-        let device_extension = format!("{}_DeviceSpace", raw_extension);
+        let fn_create_host_ident = &self.fn_create_host_ident;
+        let fn_create_device_ident = &self.fn_create_device_ident;
+        let fn_get_at_ident = &self.fn_get_at_ident;
+        let fn_extent_host_ident = &self.fn_extent_host_ident;
+        let fn_extent_device_ident = &self.fn_extent_device_ident;
+        let fn_data_host_ident = &self.fn_data_host_ident;
+        let fn_data_device_ident = &self.fn_data_device_ident;
 
-        let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
-        let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
-        let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
-        let fn_extent_host_ident = format_ident!("extent_{}", host_extension);
-        let fn_extent_device_ident = format_ident!("extent_{}", device_extension);
-        let fn_data_host_ident = format_ident!("data_{}", host_extension);
-        let fn_data_device_ident = format_ident!("data_{}", device_extension);
-
-        let fn_get_at_args = (0..self.dim)
-            .map(|i| format_ident!("i{i}"))
-            .collect::<Vec<Ident>>();
+        let fn_get_at_args = &self.fn_get_at_args;
 
         let usize_ty: Type = syn::parse_str("usize").unwrap();
-        let index_args = (0..self.dim)
-            .map(|_| usize_ty.clone())
-            .collect::<Vec<Type>>();
+        let index_args = (0..self.dim).map(|_| &usize_ty).collect::<Vec<&Type>>();
 
         tokens.append(Group::new(Delimiter::None, quote! {
             impl View<#data_type, #dim_ty, #layout, HostSpace> {
@@ -316,7 +340,7 @@ impl ToTokens for ViewImplConfig {
 pub struct ViewCPPConfig {
     pub cpp_type: String,
     pub dim: usize,
-    pub layout: String,
+    pub layout_string: String,
     pub host_extension: String,
     pub device_extension: String,
 }
@@ -326,7 +350,7 @@ impl ToString for ViewCPPConfig {
     fn to_string(&self) -> String {
         let cpp_type = &self.cpp_type;
         let kokkos_dim_stars: String = '*'.to_string().repeat(self.dim);
-        let layout = &self.layout;
+        let layout_string = &self.layout_string;
         let host_extension = &self.host_extension;
         let device_extension = &self.device_extension;
 
@@ -347,15 +371,15 @@ impl ToString for ViewCPPConfig {
 
         let kokkos_host_view_ty_str = format!(
             "Kokkos::View<{}{}, Kokkos::{}, Kokkos::HostSpace>",
-            cpp_type, kokkos_dim_stars, layout,
+            cpp_type, kokkos_dim_stars, layout_string,
         );
         let kokkos_device_view_ty_str = format!(
             "Kokkos::View<{}{}, Kokkos::{}, Kokkos::DefaultExecutionSpace::memory_space>",
-            cpp_type, kokkos_dim_stars, layout,
+            cpp_type, kokkos_dim_stars, layout_string,
         );
         let kokkos_view_unmanaged_ty_str = format!(
             "Kokkos::View<const {}{}, Kokkos::{}, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>>",
-            cpp_type, kokkos_dim_stars, layout,
+            cpp_type, kokkos_dim_stars, layout_string,
         );
 
         format!(
