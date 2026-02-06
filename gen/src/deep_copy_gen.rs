@@ -3,6 +3,8 @@ use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Ident;
 
+// Core structure that holds the different parts of deep_copy's implementation generator.
+// Each of the sub-config implement either ToTokens (match_config & decls_config) or ToString (cpp_config).
 pub struct DeepCopyConfig {
     pub match_config: DeepCopyMatchConfig,
     pub decls_config: DeepCopyDeclsConfig,
@@ -54,6 +56,7 @@ impl DeepCopyConfig {
     }
 }
 
+// Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
 pub struct DeepCopyMatchConfig {
     raw_extension: String,
     host_view_holder_extension_ident: Ident,
@@ -100,6 +103,7 @@ impl ToTokens for DeepCopyMatchConfig {
     }
 }
 
+// Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
 pub struct DeepCopyDeclsConfig {
     raw_extension: String,
     host_view_holder_ident: Ident,
@@ -129,6 +133,7 @@ impl ToTokens for DeepCopyDeclsConfig {
     }
 }
 
+// Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by DeepCopyDeclsConfig.
 pub struct DeepCopyCPPConfig {
     raw_extension: String,
     host_extension: String,
