@@ -32,7 +32,7 @@ pub fn bridge(rust_source_file: impl AsRef<std::path::Path>) {
             let mac = i_macro.mac;
             if mac.path.is_ident("krokkos_init_configs") {
                 let configs = mac
-                    .parse_body_with(Punctuated::<ViewConfig, Token![,]>::parse_terminated)
+                    .parse_body_with(Punctuated::<ViewConfigParser, Token![,]>::parse_terminated)
                     .unwrap();
 
                 let mut implemented_dttype: Vec<ViewDataType> = vec![];

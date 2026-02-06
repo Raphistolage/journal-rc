@@ -231,13 +231,13 @@ impl ToString for MemSpace {
 ///
 /// The generator will go through an iterator of ViewConfig to generate the bridge functions and types for each.
 #[derive(Debug)]
-pub struct ViewConfig {
+pub struct ViewConfigParser {
     pub data_type: ViewDataType,
     pub dimension: Dimension,
     pub layout: Layout,
 }
 
-impl syn::parse::Parse for ViewConfig {
+impl syn::parse::Parse for ViewConfigParser {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
         let content;
         parenthesized!(content in input);
