@@ -1,7 +1,7 @@
 mod config;
 mod deep_copy_gen;
-mod views_gen;
 mod parser;
+mod views_gen;
 
 use deep_copy_gen::DeepCopyConfig;
 use parser::*;
