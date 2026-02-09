@@ -13,16 +13,22 @@ struct Config {
 impl Config {
     fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
         Config {
-            data_type: data_type,
-            dimension: dimension,
-            layout: layout,
+            data_type,
+            dimension,
+            layout,
         }
     }
 
     fn get_raw_extension(&self) -> String {
-        format!("{}_{}_{}", self.data_type.to_string(), self.dimension.to_string(), self.layout.to_string())
+        format!(
+            "{}_{}_{}",
+            self.data_type.to_string(),
+            self.dimension.to_string(),
+            self.layout.to_string()
+        )
     }
 
+    #[allow(dead_code)]
     fn get_raw_view_holder_extension(&self) -> String {
         format!(
             "{}{}{}",
@@ -35,14 +41,18 @@ impl Config {
     fn get_host_extension(&self) -> String {
         format!(
             "{}_{}_{}_HostSpace",
-            self.data_type.to_string(), self.dimension.to_string(), self.layout.to_string()
+            self.data_type.to_string(),
+            self.dimension.to_string(),
+            self.layout.to_string()
         )
     }
 
     fn get_device_extension(&self) -> String {
         format!(
             "{}_{}_{}_DeviceSpace",
-            self.data_type.to_string(), self.dimension.to_string(), self.layout.to_string()
+            self.data_type.to_string(),
+            self.dimension.to_string(),
+            self.layout.to_string()
         )
     }
 
@@ -86,8 +96,8 @@ impl DeepCopyConfig {
         let config = Config::new(data_type, dimension, layout);
 
         DeepCopyConfig {
-            match_config: DeepCopyMatchConfig { config: config.clone() },
-            decls_config: DeepCopyDeclsConfig { config: config.clone() },
+            match_config: DeepCopyMatchConfig { config },
+            decls_config: DeepCopyDeclsConfig { config },
             cpp_config: DeepCopyCPPConfig { config },
         }
     }
