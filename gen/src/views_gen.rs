@@ -76,7 +76,7 @@ pub struct ViewFuncDeclsConfig {
 
 impl ToTokens for ViewFuncDeclsConfig {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let data_type = &self.config.get_data_type();
+        let data_type: Type = syn::parse_str(&self.config.get_data_type()).unwrap();
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
 
@@ -118,9 +118,9 @@ pub struct ViewImplConfig {
 
 impl ToTokens for ViewImplConfig {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let data_type = &self.config.get_data_type();
+        let data_type: Type = syn::parse_str(&self.config.get_data_type()).unwrap();
         let dim_ty: Type = syn::parse_str(&self.config.get_dimension_string()).unwrap();
-        let layout = &self.config.get_layout();
+        let layout: Type = syn::parse_str(&self.config.get_layout()).unwrap();
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
         let host_view_holder_extension_ident = &self.config.get_host_view_holder_ext_ident();
