@@ -10,7 +10,7 @@ use quote::{format_ident, quote};
 use std::fs;
 use syn::{Item, Token, Type, punctuated::Punctuated};
 
-use crate::views_gen::ViewConfig;
+use crate::{config::Config, views_gen::ViewConfig};
 
 /// Core of the Krokkos crate.
 ///
@@ -81,14 +81,16 @@ inline void kokkos_finalize() {{
                     let host_mem_space = MemSpace::HostSpace;
                     let device_mem_space = MemSpace::DeviceSpace;
 
-                    let view_config = ViewConfig::new(data_type, dimension, layout);
+                    let config = Config::new(data_type, dimension, layout);
+
+                    let view_config = ViewConfig::new(&config);
                     let view_holder_types_config = view_config.types_config;
                     let view_enum_config = view_config.enum_config;
                     let view_func_decls_config = view_config.decls_config;
                     let view_impl_config = view_config.impls_config;
                     let view_cpp_config = view_config.cpp_config.to_string();
 
-                    let deep_copy_config = DeepCopyConfig::new(data_type, dimension, layout);
+                    let deep_copy_config = DeepCopyConfig::new(&config);
                     let deep_copy_decls_config = deep_copy_config.decls_config;
                     let deep_copy_match_config = deep_copy_config.match_config;
                     let deep_copy_cpp_config_string = deep_copy_config.cpp_config.to_string();

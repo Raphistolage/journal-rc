@@ -1,25 +1,23 @@
 use crate::{
     config::Config,
-    parser::{Dimension, Layout, ViewDataType},
 };
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;
 
-pub struct ViewConfig {
-    pub types_config: ViewHolderTypesConfig,
-    pub enum_config: ViewEnumConfig,
-    pub decls_config: ViewFuncDeclsConfig,
-    pub impls_config: ViewImplConfig,
-    pub cpp_config: ViewCPPConfig,
+pub struct ViewConfig<'a> {
+    pub types_config: ViewHolderTypesConfig<'a>,
+    pub enum_config: ViewEnumConfig<'a>,
+    pub decls_config: ViewFuncDeclsConfig<'a>,
+    pub impls_config: ViewImplConfig<'a>,
+    pub cpp_config: ViewCPPConfig<'a>,
 }
 
-impl ViewConfig {
-    pub fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
-        let config = Config::new(data_type, dimension, layout);
+impl<'a> ViewConfig <'a>{
+    pub fn new(config: &'a Config) -> Self {
 
         ViewConfig {
-            types_config: ViewHolderTypesConfig { config },
+            types_config: ViewHolderTypesConfig{ config },
             enum_config: ViewEnumConfig { config },
             decls_config: ViewFuncDeclsConfig { config },
             impls_config: ViewImplConfig { config },
@@ -28,11 +26,11 @@ impl ViewConfig {
     }
 }
 
-pub struct ViewHolderTypesConfig {
-    config: Config,
+pub struct ViewHolderTypesConfig<'a> {
+    config: &'a Config,
 }
 
-impl ToTokens for ViewHolderTypesConfig {
+impl<'a> ToTokens for ViewHolderTypesConfig <'a>{
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
@@ -49,11 +47,11 @@ impl ToTokens for ViewHolderTypesConfig {
     }
 }
 
-pub struct ViewEnumConfig {
-    config: Config,
+pub struct ViewEnumConfig<'a> {
+    config: &'a Config,
 }
 
-impl ToTokens for ViewEnumConfig {
+impl<'a> ToTokens for ViewEnumConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
@@ -70,11 +68,11 @@ impl ToTokens for ViewEnumConfig {
     }
 }
 
-pub struct ViewFuncDeclsConfig {
-    config: Config,
+pub struct ViewFuncDeclsConfig<'a> {
+    config: &'a Config,
 }
 
-impl ToTokens for ViewFuncDeclsConfig {
+impl<'a> ToTokens for ViewFuncDeclsConfig <'a>{
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let data_type: Type = syn::parse_str(&self.config.get_data_type()).unwrap();
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
@@ -112,11 +110,11 @@ impl ToTokens for ViewFuncDeclsConfig {
     }
 }
 
-pub struct ViewImplConfig {
-    config: Config,
+pub struct ViewImplConfig<'a> {
+    config: &'a Config,
 }
 
-impl ToTokens for ViewImplConfig {
+impl <'a> ToTokens for ViewImplConfig <'a>{
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let data_type: Type = syn::parse_str(&self.config.get_data_type()).unwrap();
         let dim_ty: Type = syn::parse_str(&self.config.get_dimension_string()).unwrap();
@@ -235,12 +233,12 @@ impl ToTokens for ViewImplConfig {
     }
 }
 
-pub struct ViewCPPConfig {
-    config: Config,
+pub struct ViewCPPConfig <'a>{
+    config: &'a Config,
 }
 
 #[allow(clippy::to_string_trait_impl)]
-impl ToString for ViewCPPConfig {
+impl<'a> ToString for ViewCPPConfig<'a> {
     fn to_string(&self) -> String {
         let cpp_type = &self.config.get_cpp_type();
         let dim_u8 = self.config.get_dim_u8();

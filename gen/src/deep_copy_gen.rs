@@ -1,20 +1,17 @@
 use crate::config::Config;
-use crate::parser::{Dimension, Layout, ViewDataType};
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
 // Core structure that holds the different parts of deep_copy's implementation generator.
 // Each of the sub-config implement either ToTokens (match_config & decls_config) or ToString (cpp_config).
-pub struct DeepCopyConfig {
-    pub match_config: DeepCopyMatchConfig,
-    pub decls_config: DeepCopyDeclsConfig,
-    pub cpp_config: DeepCopyCPPConfig,
+pub struct DeepCopyConfig<'a> {
+    pub match_config: DeepCopyMatchConfig<'a>,
+    pub decls_config: DeepCopyDeclsConfig<'a>,
+    pub cpp_config: DeepCopyCPPConfig<'a>,
 }
 
-impl DeepCopyConfig {
-    pub fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
-        let config = Config::new(data_type, dimension, layout);
-
+impl<'a> DeepCopyConfig<'a> {
+    pub fn new(config: &'a Config) -> Self {
         DeepCopyConfig {
             match_config: DeepCopyMatchConfig { config },
             decls_config: DeepCopyDeclsConfig { config },
@@ -24,11 +21,11 @@ impl DeepCopyConfig {
 }
 
 // Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
-pub struct DeepCopyMatchConfig {
-    config: Config,
+pub struct DeepCopyMatchConfig<'a> {
+    config: &'a Config,
 }
 
-impl ToTokens for DeepCopyMatchConfig {
+impl<'a> ToTokens for DeepCopyMatchConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let host_view_holder_extension_ident = &self.config.get_host_view_holder_ext_ident();
         let device_view_holder_extension_ident = &self.config.get_device_view_holder_ext_ident();
@@ -71,11 +68,11 @@ impl ToTokens for DeepCopyMatchConfig {
 }
 
 // Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
-pub struct DeepCopyDeclsConfig {
-    config: Config,
+pub struct DeepCopyDeclsConfig<'a> {
+    config: &'a Config,
 }
 
-impl ToTokens for DeepCopyDeclsConfig {
+impl<'a> ToTokens for DeepCopyDeclsConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
@@ -101,12 +98,12 @@ impl ToTokens for DeepCopyDeclsConfig {
 }
 
 // Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by DeepCopyDeclsConfig.
-pub struct DeepCopyCPPConfig {
-    config: Config,
+pub struct DeepCopyCPPConfig<'a> {
+    config: &'a Config,
 }
 
 #[allow(clippy::to_string_trait_impl)]
-impl ToString for DeepCopyCPPConfig {
+impl<'a> ToString for DeepCopyCPPConfig<'a> {
     fn to_string(&self) -> String {
         let raw_extension = &self.config.get_raw_extension();
         let host_extension = &self.config.get_host_extension();
