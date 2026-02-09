@@ -81,7 +81,7 @@ inline void kokkos_finalize() {{
                     let host_mem_space = MemSpace::HostSpace;
                     let device_mem_space = MemSpace::DeviceSpace;
 
-                    let view_config = ViewConfig::new(&data_type, &dimension, &layout);
+                    let view_config = ViewConfig::new(data_type, dimension, layout);
                     let view_holder_types_config = view_config.types_config;
                     let view_enum_config = view_config.enum_config;
                     let view_func_decls_config = view_config.decls_config;
