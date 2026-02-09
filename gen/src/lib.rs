@@ -3,7 +3,8 @@ mod deep_copy_gen;
 mod parser;
 mod views_gen;
 
-use deep_copy_gen::DeepCopyConfig;
+use config::Config;
+use deep_copy_gen::create_deep_copy_config;
 use parser::*;
 
 use quote::{format_ident, quote};
@@ -90,10 +91,9 @@ inline void kokkos_finalize() {{
                     let view_impl_config = view_config.impls_config;
                     let view_cpp_config = view_config.cpp_config.to_string();
 
-                    let deep_copy_config = DeepCopyConfig::new(&config);
-                    let deep_copy_decls_config = deep_copy_config.decls_config;
-                    let deep_copy_match_config = deep_copy_config.match_config;
-                    let deep_copy_cpp_config_string = deep_copy_config.cpp_config.to_string();
+                    let (deep_copy_match_config, deep_copy_decls_config, deep_copy_cpp_config) =
+                        create_deep_copy_config(&config);
+                    let deep_copy_cpp_config_string = deep_copy_cpp_config.to_string();
 
                     let rust_type_str = data_type.to_string();
                     let ty: Type = syn::parse_str(&rust_type_str).unwrap();
