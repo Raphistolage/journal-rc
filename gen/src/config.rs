@@ -1,5 +1,5 @@
 use crate::parser::{Dimension, Layout, ViewDataType};
-use quote::{format_ident};
+use quote::format_ident;
 use syn::Ident;
 
 #[derive(Debug, Clone, Copy)]

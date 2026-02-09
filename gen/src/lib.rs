@@ -1,6 +1,6 @@
+mod config;
 mod deep_copy_gen;
 mod parser;
-mod config;
 
 use deep_copy_gen::DeepCopyConfig;
 use parser::*;
