@@ -3,6 +3,76 @@ use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Ident;
 
+#[derive(Debug, Clone, Copy)]
+struct Config {
+    data_type: ViewDataType,
+    dimension: Dimension,
+    layout: Layout,
+}
+
+impl Config {
+    fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
+        Config {
+            data_type: data_type,
+            dimension: dimension,
+            layout: layout,
+        }
+    }
+
+    fn get_raw_extension(&self) -> String {
+        format!("{}_{}_{}", self.data_type.to_string(), self.dimension.to_string(), self.layout.to_string())
+    }
+
+    fn get_raw_view_holder_extension(&self) -> String {
+        format!(
+            "{}{}{}",
+            self.data_type.to_string().to_uppercase(),
+            self.dimension.to_string(),
+            self.layout.to_string()
+        )
+    }
+
+    fn get_host_extension(&self) -> String {
+        format!(
+            "{}_{}_{}_HostSpace",
+            self.data_type.to_string(), self.dimension.to_string(), self.layout.to_string()
+        )
+    }
+
+    fn get_device_extension(&self) -> String {
+        format!(
+            "{}_{}_{}_DeviceSpace",
+            self.data_type.to_string(), self.dimension.to_string(), self.layout.to_string()
+        )
+    }
+
+    fn get_host_view_holder_ext_ident(&self) -> Ident {
+        format_ident!(
+            "{}{}{}HostSpace",
+            self.data_type.to_string().to_uppercase(),
+            self.dimension.to_string(),
+            self.layout.to_string()
+        )
+    }
+
+    fn get_device_view_holder_ext_ident(&self) -> Ident {
+        format_ident!(
+            "{}{}{}DeviceSpace",
+            self.data_type.to_string().to_uppercase(),
+            self.dimension.to_string(),
+            self.layout.to_string()
+        )
+    }
+
+    fn get_host_view_holder_ident(&self) -> Ident {
+        format_ident!("ViewHolder_{}", self.get_host_extension())
+    }
+
+    fn get_device_view_holder_ident(&self) -> Ident {
+        format_ident!("ViewHolder_{}", self.get_device_extension())
+    }
+}
+
 // Core structure that holds the different parts of deep_copy's implementation generator.
 // Each of the sub-config implement either ToTokens (match_config & decls_config) or ToString (cpp_config).
 pub struct DeepCopyConfig {
@@ -12,66 +82,33 @@ pub struct DeepCopyConfig {
 }
 
 impl DeepCopyConfig {
-    pub fn new(data_type: &ViewDataType, dimension: &Dimension, layout: &Layout) -> Self {
-        let raw_extension = format!(
-            "{}_{}_{}",
-            data_type.to_string(),
-            dimension.to_string(),
-            layout.to_string()
-        );
-        let raw_view_holder_extension = format!(
-            "{}{}{}",
-            data_type.to_string().to_uppercase(),
-            dimension.to_string(),
-            layout.to_string()
-        );
-        let host_extension = format!("{}_HostSpace", raw_extension);
-        let device_extension = format!("{}_DeviceSpace", raw_extension);
-
-        let host_view_holder_extension_ident =
-            format_ident!("{}HostSpace", raw_view_holder_extension);
-        let host_view_holder_ident = format_ident!("ViewHolder_{}", &host_extension);
-
-        let device_view_holder_extension_ident =
-            format_ident!("{}DeviceSpace", raw_view_holder_extension);
-        let device_view_holder_ident = format_ident!("ViewHolder_{}", &device_extension);
+    pub fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
+        let config = Config::new(data_type, dimension, layout);
 
         DeepCopyConfig {
-            match_config: DeepCopyMatchConfig {
-                raw_extension: raw_extension.clone(),
-                host_view_holder_extension_ident,
-                device_view_holder_extension_ident,
-            },
-            decls_config: DeepCopyDeclsConfig {
-                raw_extension: raw_extension.clone(),
-                host_view_holder_ident,
-                device_view_holder_ident,
-            },
-            cpp_config: DeepCopyCPPConfig {
-                raw_extension,
-                host_extension,
-                device_extension,
-            },
+            match_config: DeepCopyMatchConfig { config: config.clone() },
+            decls_config: DeepCopyDeclsConfig { config: config.clone() },
+            cpp_config: DeepCopyCPPConfig { config },
         }
     }
 }
 
 // Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
 pub struct DeepCopyMatchConfig {
-    raw_extension: String,
-    host_view_holder_extension_ident: Ident,
-    device_view_holder_extension_ident: Ident,
+    config: Config,
 }
 
 impl ToTokens for DeepCopyMatchConfig {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let host_view_holder_extension_ident = &self.host_view_holder_extension_ident;
-        let device_view_holder_extension_ident = &self.device_view_holder_extension_ident;
+        let host_view_holder_extension_ident = &self.config.get_host_view_holder_ext_ident();
+        let device_view_holder_extension_ident = &self.config.get_device_view_holder_ext_ident();
 
-        let fn_deep_copy_hth_ident = format_ident!("deep_copy_hth_{}", &self.raw_extension);
-        let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", &self.raw_extension);
-        let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", &self.raw_extension);
-        let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", &self.raw_extension);
+        let raw_extension = self.config.get_raw_extension();
+
+        let fn_deep_copy_hth_ident = format_ident!("deep_copy_hth_{}", raw_extension);
+        let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", raw_extension);
+        let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", raw_extension);
+        let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", raw_extension);
 
         tokens.append(Group::new(
             Delimiter::None,
@@ -105,20 +142,20 @@ impl ToTokens for DeepCopyMatchConfig {
 
 // Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
 pub struct DeepCopyDeclsConfig {
-    raw_extension: String,
-    host_view_holder_ident: Ident,
-    device_view_holder_ident: Ident,
+    config: Config,
 }
 
 impl ToTokens for DeepCopyDeclsConfig {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let host_view_holder_ident = &self.host_view_holder_ident;
-        let device_view_holder_ident = &self.device_view_holder_ident;
+        let host_view_holder_ident = &self.config.get_host_view_holder_ident();
+        let device_view_holder_ident = &self.config.get_device_view_holder_ident();
 
-        let fn_deep_copy_hth_ident = format_ident!("deep_copy_hth_{}", self.raw_extension);
-        let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", self.raw_extension);
-        let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", self.raw_extension);
-        let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", self.raw_extension);
+        let raw_extension = self.config.get_raw_extension();
+
+        let fn_deep_copy_hth_ident = format_ident!("deep_copy_hth_{}", raw_extension);
+        let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", raw_extension);
+        let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", raw_extension);
+        let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", raw_extension);
 
         tokens.append(Group::new(Delimiter::None, quote! {
             #[allow(dead_code)]
@@ -135,17 +172,16 @@ impl ToTokens for DeepCopyDeclsConfig {
 
 // Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by DeepCopyDeclsConfig.
 pub struct DeepCopyCPPConfig {
-    raw_extension: String,
-    host_extension: String,
-    device_extension: String,
+    config: Config,
 }
 
 #[allow(clippy::to_string_trait_impl)]
 impl ToString for DeepCopyCPPConfig {
     fn to_string(&self) -> String {
-        let raw_extension = &self.raw_extension;
-        let host_extension = &self.host_extension;
-        let device_extension = &self.device_extension;
+        let raw_extension = &self.config.get_raw_extension();
+        let host_extension = &self.config.get_host_extension();
+        let device_extension = &self.config.get_device_extension();
+
         format!(
 "
 void deep_copy_hth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{host_extension}* src) {{
