@@ -4,20 +4,18 @@ use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
 // Core structure that holds the different parts of deep_copy's implementation generator.
 // Each of the sub-config implement either ToTokens (match_config & decls_config) or ToString (cpp_config).
-pub struct DeepCopyConfig<'a> {
-    pub match_config: DeepCopyMatchConfig<'a>,
-    pub decls_config: DeepCopyDeclsConfig<'a>,
-    pub cpp_config: DeepCopyCPPConfig<'a>,
-}
-
-impl<'a> DeepCopyConfig<'a> {
-    pub fn new(config: &'a Config) -> Self {
-        DeepCopyConfig {
-            match_config: DeepCopyMatchConfig { config },
-            decls_config: DeepCopyDeclsConfig { config },
-            cpp_config: DeepCopyCPPConfig { config },
-        }
-    }
+pub fn create_deep_copy_config<'a>(
+    config: &'a Config,
+) -> (
+    DeepCopyMatchConfig<'a>,
+    DeepCopyDeclsConfig<'a>,
+    DeepCopyCPPConfig<'a>,
+) {
+    (
+        DeepCopyMatchConfig { config },
+        DeepCopyDeclsConfig { config },
+        DeepCopyCPPConfig { config },
+    )
 }
 
 // Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
