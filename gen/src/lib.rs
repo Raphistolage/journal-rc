@@ -77,7 +77,7 @@ inline void kokkos_finalize() {{
                     let host_mem_space = MemSpace::HostSpace;
                     let device_mem_space = MemSpace::DeviceSpace;
 
-                    let deep_copy_config = DeepCopyConfig::new(&data_type, &dimension, &layout);
+                    let deep_copy_config = DeepCopyConfig::new(data_type, dimension, layout);
                     let deep_copy_decls_config = deep_copy_config.decls_config;
                     let deep_copy_match_config = deep_copy_config.match_config;
                     let deep_copy_cpp_config_string = deep_copy_config.cpp_config.to_string();
