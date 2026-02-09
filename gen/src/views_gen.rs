@@ -3,24 +3,22 @@ use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;
 
-pub struct ViewConfig<'a> {
-    pub types_config: ViewHolderTypesConfig<'a>,
-    pub enum_config: ViewEnumConfig<'a>,
-    pub decls_config: ViewFuncDeclsConfig<'a>,
-    pub impls_config: ViewImplConfig<'a>,
-    pub cpp_config: ViewCPPConfig<'a>,
-}
-
-impl<'a> ViewConfig<'a> {
-    pub fn new(config: &'a Config) -> Self {
-        ViewConfig {
-            types_config: ViewHolderTypesConfig { config },
-            enum_config: ViewEnumConfig { config },
-            decls_config: ViewFuncDeclsConfig { config },
-            impls_config: ViewImplConfig { config },
-            cpp_config: ViewCPPConfig { config },
-        }
-    }
+pub fn create_views_impl_config<'a>(
+    config: &'a Config,
+) -> (
+    ViewHolderTypesConfig<'a>,
+    ViewEnumConfig<'a>,
+    ViewFuncDeclsConfig<'a>,
+    ViewImplConfig<'a>,
+    ViewCPPConfig<'a>,
+) {
+    (
+        ViewHolderTypesConfig { config },
+        ViewEnumConfig { config },
+        ViewFuncDeclsConfig { config },
+        ViewImplConfig { config },
+        ViewCPPConfig { config },
+    )
 }
 
 pub struct ViewHolderTypesConfig<'a> {

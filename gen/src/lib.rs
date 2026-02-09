@@ -6,12 +6,11 @@ mod views_gen;
 use config::Config;
 use deep_copy_gen::create_deep_copy_config;
 use parser::*;
+use views_gen::create_views_impl_config;
 
 use quote::{format_ident, quote};
 use std::fs;
 use syn::{Item, Token, Type, punctuated::Punctuated};
-
-use crate::{config::Config, views_gen::ViewConfig};
 
 /// Core of the Krokkos crate.
 ///
@@ -84,12 +83,14 @@ inline void kokkos_finalize() {{
 
                     let config = Config::new(data_type, dimension, layout);
 
-                    let view_config = ViewConfig::new(&config);
-                    let view_holder_types_config = view_config.types_config;
-                    let view_enum_config = view_config.enum_config;
-                    let view_func_decls_config = view_config.decls_config;
-                    let view_impl_config = view_config.impls_config;
-                    let view_cpp_config = view_config.cpp_config.to_string();
+                    let (
+                        view_holder_types_config,
+                        view_enum_config,
+                        view_func_decls_config,
+                        view_impl_config,
+                        view_cpp_config,
+                    ) = create_views_impl_config(&config);
+                    let view_cpp_config_string = view_cpp_config.to_string();
 
                     let (deep_copy_match_config, deep_copy_decls_config, deep_copy_cpp_config) =
                         create_deep_copy_config(&config);
@@ -340,7 +341,7 @@ inline void kokkos_finalize() {{
                     to_write_cpp.push_str(&format!(
                         "
 
-{view_cpp_config}
+{view_cpp_config_string}
 
 {deep_copy_cpp_config_string}
 
