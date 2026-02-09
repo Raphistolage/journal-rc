@@ -1,6 +1,4 @@
-use crate::{
-    config::Config,
-};
+use crate::config::Config;
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;
@@ -13,11 +11,10 @@ pub struct ViewConfig<'a> {
     pub cpp_config: ViewCPPConfig<'a>,
 }
 
-impl<'a> ViewConfig <'a>{
+impl<'a> ViewConfig<'a> {
     pub fn new(config: &'a Config) -> Self {
-
         ViewConfig {
-            types_config: ViewHolderTypesConfig{ config },
+            types_config: ViewHolderTypesConfig { config },
             enum_config: ViewEnumConfig { config },
             decls_config: ViewFuncDeclsConfig { config },
             impls_config: ViewImplConfig { config },
@@ -30,7 +27,7 @@ pub struct ViewHolderTypesConfig<'a> {
     config: &'a Config,
 }
 
-impl<'a> ToTokens for ViewHolderTypesConfig <'a>{
+impl<'a> ToTokens for ViewHolderTypesConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
@@ -72,7 +69,7 @@ pub struct ViewFuncDeclsConfig<'a> {
     config: &'a Config,
 }
 
-impl<'a> ToTokens for ViewFuncDeclsConfig <'a>{
+impl<'a> ToTokens for ViewFuncDeclsConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let data_type: Type = syn::parse_str(&self.config.get_data_type()).unwrap();
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
@@ -114,7 +111,7 @@ pub struct ViewImplConfig<'a> {
     config: &'a Config,
 }
 
-impl <'a> ToTokens for ViewImplConfig <'a>{
+impl<'a> ToTokens for ViewImplConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let data_type: Type = syn::parse_str(&self.config.get_data_type()).unwrap();
         let dim_ty: Type = syn::parse_str(&self.config.get_dimension_string()).unwrap();
@@ -233,7 +230,7 @@ impl <'a> ToTokens for ViewImplConfig <'a>{
     }
 }
 
-pub struct ViewCPPConfig <'a>{
+pub struct ViewCPPConfig<'a> {
     config: &'a Config,
 }
 
