@@ -2,16 +2,18 @@ use crate::parser::{Dimension, Layout, ViewDataType};
 use quote::format_ident;
 use syn::Ident;
 
+// Struct holding the data_type, the dimension and the layout of a View to be implemented.
+// This struct gives access to different methods to generate the Idents, Types and Strings necessary for the code generation in gen/src/lib.rs
 #[derive(Debug, Clone, Copy)]
-pub struct Config {
+pub struct ConfigTypeDimLayout {
     data_type: ViewDataType,
     dimension: Dimension,
     layout: Layout,
 }
 
-impl Config {
+impl ConfigTypeDimLayout {
     pub fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
-        Config {
+        ConfigTypeDimLayout {
             data_type,
             dimension,
             layout,

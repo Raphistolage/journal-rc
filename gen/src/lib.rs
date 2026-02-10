@@ -2,7 +2,7 @@ mod config;
 mod deep_copy_gen;
 mod parser;
 
-use config::Config;
+use config::ConfigTypeDimLayout;
 use deep_copy_gen::create_deep_copy_config;
 use parser::*;
 
@@ -79,7 +79,7 @@ inline void kokkos_finalize() {{
                     let host_mem_space = MemSpace::HostSpace;
                     let device_mem_space = MemSpace::DeviceSpace;
 
-                    let config = Config::new(data_type, dimension, layout);
+                    let config = ConfigTypeDimLayout::new(data_type, dimension, layout);
 
                     let (deep_copy_match_config, deep_copy_decls_config, deep_copy_cpp_config) =
                         create_deep_copy_config(&config);

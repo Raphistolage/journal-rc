@@ -1,11 +1,11 @@
-use crate::config::Config;
+use crate::config::ConfigTypeDimLayout;
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
 // Core structure that holds the different parts of deep_copy's implementation generator.
 // Each of the sub-config implement either ToTokens (match_config & decls_config) or ToString (cpp_config).
 pub fn create_deep_copy_config<'a>(
-    config: &'a Config,
+    config: &'a ConfigTypeDimLayout,
 ) -> (
     DeepCopyMatchConfig<'a>,
     DeepCopyDeclsConfig<'a>,
@@ -20,7 +20,7 @@ pub fn create_deep_copy_config<'a>(
 
 // Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
 pub struct DeepCopyMatchConfig<'a> {
-    config: &'a Config,
+    config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> ToTokens for DeepCopyMatchConfig<'a> {
@@ -67,7 +67,7 @@ impl<'a> ToTokens for DeepCopyMatchConfig<'a> {
 
 // Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
 pub struct DeepCopyDeclsConfig<'a> {
-    config: &'a Config,
+    config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> ToTokens for DeepCopyDeclsConfig<'a> {
@@ -97,7 +97,7 @@ impl<'a> ToTokens for DeepCopyDeclsConfig<'a> {
 
 // Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by DeepCopyDeclsConfig.
 pub struct DeepCopyCPPConfig<'a> {
-    config: &'a Config,
+    config: &'a ConfigTypeDimLayout,
 }
 
 #[allow(clippy::to_string_trait_impl)]
