@@ -27,16 +27,6 @@ impl Config {
         )
     }
 
-    #[allow(dead_code)]
-    pub fn get_raw_view_holder_extension(&self) -> String {
-        format!(
-            "{}{}{}",
-            self.data_type.to_string().to_uppercase(),
-            self.dimension.to_string(),
-            self.layout.to_string()
-        )
-    }
-
     pub fn get_host_extension(&self) -> String {
         format!(
             "{}_{}_{}_HostSpace",
