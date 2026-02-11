@@ -37,10 +37,14 @@ jobs:
     - name: Clippy check macro
       working-directory: ./macro
       run: cargo clippy
+
+    - name: Run unit-tests gen
+      working-directory: ./gen
+      run: cargo test
     
-    - name: Build
+    - name: Build user-end
       working-directory: ./tests_macro
       run: cargo build
-    - name: Run tests
+    - name: Run tests user-end
       working-directory: ./tests_macro
       run: cargo test
