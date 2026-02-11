@@ -20,6 +20,8 @@ impl ConfigTypeDimLayout {
         }
     }
 
+    // Returns a concatenation of the data_type, the dimension and the layout, separated by '_', in a String.
+    // Used for the functions, structs and enums declarations.
     pub fn get_raw_extension(&self) -> String {
         format!(
             "{}_{}_{}",
@@ -29,6 +31,8 @@ impl ConfigTypeDimLayout {
         )
     }
 
+    // Returns a concatenation of the data_type, the dimension, the layout and 'HostSpace', separated by '_', in a String.
+    // Used for the functions, structs and enums declarations for the View<T,D,L, HostSpace>.
     pub fn get_host_extension(&self) -> String {
         format!(
             "{}_{}_{}_HostSpace",
@@ -38,6 +42,8 @@ impl ConfigTypeDimLayout {
         )
     }
 
+    // Returns a concatenation of the data_type, the dimension, the layout and 'DeviceSpace', separated by '_', in a String.
+    // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
     pub fn get_device_extension(&self) -> String {
         format!(
             "{}_{}_{}_DeviceSpace",
@@ -47,6 +53,8 @@ impl ConfigTypeDimLayout {
         )
     }
 
+    // Returns a concatenation of the data_type, the dimension, the layout and 'HostSpace' without any separator, in a String.
+    // Used for the functions, structs and enums declarations for the View<T,D,L, HostSpace>.
     pub fn get_host_view_holder_ext_ident(&self) -> Ident {
         format_ident!(
             "{}{}{}HostSpace",
@@ -56,6 +64,8 @@ impl ConfigTypeDimLayout {
         )
     }
 
+    // Returns a concatenation of the data_type, the dimension, the layout and 'DeviceSpace' without any separator, in a String.
+    // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
     pub fn get_device_view_holder_ext_ident(&self) -> Ident {
         format_ident!(
             "{}{}{}DeviceSpace",
@@ -65,10 +75,14 @@ impl ConfigTypeDimLayout {
         )
     }
 
+    // Returns a concatenation of 'ViewHolder', the data_type, the dimension, the layout and 'HostSpace', separated by '_', in a String.
+    // Used for the functions, structs and enums declarations for the View<T,D,L, HostSpace>.
     pub fn get_host_view_holder_ident(&self) -> Ident {
         format_ident!("ViewHolder_{}", self.get_host_extension())
     }
 
+    // Returns a concatenation of 'ViewHolder', the data_type, the dimension, the layout and 'DeviceSpace', separated by '_', in a String.
+    // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
     pub fn get_device_view_holder_ident(&self) -> Ident {
         format_ident!("ViewHolder_{}", self.get_device_extension())
     }
