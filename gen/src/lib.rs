@@ -1,14 +1,17 @@
 mod config;
+mod function_trait;
 mod deep_copy_gen;
 mod parser;
 
 use config::ConfigTypeDimLayout;
-use deep_copy_gen::create_deep_copy_config;
+use deep_copy_gen::DeepCopyConfig;
 use parser::*;
 
 use quote::{format_ident, quote};
 use std::fs;
 use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
+
+use crate::function_trait::FunctionBridgeGenerator;
 
 /// Core of the Krokkos crate.
 ///
@@ -81,9 +84,10 @@ inline void kokkos_finalize() {{
 
                     let config = ConfigTypeDimLayout::new(data_type, dimension, layout);
 
-                    let (deep_copy_match_config, deep_copy_decls_config, deep_copy_cpp_config) =
-                        create_deep_copy_config(&config);
-                    let deep_copy_cpp_config_string = deep_copy_cpp_config.to_string();
+                    let deep_copy_config = DeepCopyConfig::new(&config);
+                    let deep_copy_decls_config = deep_copy_config.get_func_decls_config();
+                    let deep_copy_match_config = deep_copy_config.get_func_matchs_config();
+                    let deep_copy_cpp_config_string = deep_copy_config.get_func_cpp_config().to_string();
 
                     let cpp_type = data_type.cpp_type();
                     let rust_type_str = data_type.to_string();

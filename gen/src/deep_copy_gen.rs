@@ -1,21 +1,33 @@
+use super::function_trait::FunctionBridgeGenerator;
 use crate::config::ConfigTypeDimLayout;
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
-// Core structure that holds the different parts of deep_copy's implementation generator.
-// Each of the sub-config implement either ToTokens (match_config & decls_config) or ToString (cpp_config).
-pub fn create_deep_copy_config<'a>(
+// Core structure giving acces to the different parts of deep_copy's implementation generator.
+pub struct DeepCopyConfig<'a> {
     config: &'a ConfigTypeDimLayout,
-) -> (
-    DeepCopyMatchConfig<'a>,
-    DeepCopyDeclsConfig<'a>,
-    DeepCopyCPPConfig<'a>,
-) {
-    (
-        DeepCopyMatchConfig { config },
-        DeepCopyDeclsConfig { config },
-        DeepCopyCPPConfig { config },
-    )
+}
+
+impl<'a> DeepCopyConfig<'a> {
+    pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
+        DeepCopyConfig { config }
+    }
+}
+
+impl<'a> FunctionBridgeGenerator for DeepCopyConfig<'a> {
+    fn get_func_decls_config(&self) -> impl ToTokens {
+        DeepCopyDeclsConfig {
+            config: self.config,
+        }
+    }
+
+    fn get_func_matchs_config(&self) -> impl ToTokens {
+        DeepCopyMatchConfig { config: self.config }
+    }
+
+    fn get_func_cpp_config(&self) -> impl ToString {
+        DeepCopyCPPConfig { config: self.config }
+    }
 }
 
 // Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
