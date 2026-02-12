@@ -1,6 +1,6 @@
 mod config;
-mod function_trait;
 mod deep_copy_gen;
+mod function_trait;
 mod parser;
 
 use config::ConfigTypeDimLayout;
@@ -87,7 +87,8 @@ inline void kokkos_finalize() {{
                     let deep_copy_config = DeepCopyConfig::new(&config);
                     let deep_copy_decls_config = deep_copy_config.get_func_decls_config();
                     let deep_copy_match_config = deep_copy_config.get_func_matchs_config();
-                    let deep_copy_cpp_config_string = deep_copy_config.get_func_cpp_config().to_string();
+                    let deep_copy_cpp_config_string =
+                        deep_copy_config.get_func_cpp_config().to_string();
 
                     let cpp_type = data_type.cpp_type();
                     let rust_type_str = data_type.to_string();

@@ -22,11 +22,15 @@ impl<'a> FunctionBridgeGenerator for DeepCopyConfig<'a> {
     }
 
     fn get_func_matchs_config(&self) -> impl ToTokens {
-        DeepCopyMatchConfig { config: self.config }
+        DeepCopyMatchConfig {
+            config: self.config,
+        }
     }
 
     fn get_func_cpp_config(&self) -> impl ToString {
-        DeepCopyCPPConfig { config: self.config }
+        DeepCopyCPPConfig {
+            config: self.config,
+        }
     }
 }
 
