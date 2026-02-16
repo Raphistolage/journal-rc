@@ -1,9 +1,17 @@
+mod config;
+mod deep_copy_gen;
+mod function_trait;
 mod parser;
+
+use config::ConfigTypeDimLayout;
+use deep_copy_gen::DeepCopyConfig;
 use parser::*;
 
 use quote::{format_ident, quote};
 use std::fs;
 use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
+
+use crate::function_trait::FunctionBridgeGenerator;
 
 /// Core of the Krokkos crate.
 ///
@@ -73,6 +81,14 @@ inline void kokkos_finalize() {{
                     let layout = config.layout;
                     let host_mem_space = MemSpace::HostSpace;
                     let device_mem_space = MemSpace::DeviceSpace;
+
+                    let config = ConfigTypeDimLayout::new(data_type, dimension, layout);
+
+                    let deep_copy_config = DeepCopyConfig::new(&config);
+                    let deep_copy_decls_config = deep_copy_config.get_func_decls_config();
+                    let deep_copy_match_config = deep_copy_config.get_func_matchs_config();
+                    let deep_copy_cpp_config_string =
+                        deep_copy_config.get_func_cpp_config().to_string();
 
                     let cpp_type = data_type.cpp_type();
                     let rust_type_str = data_type.to_string();
@@ -170,10 +186,6 @@ inline void kokkos_finalize() {{
                     let fn_extent_device_ident = format_ident!("extent_{}", device_extension);
                     let fn_data_host_ident = format_ident!("data_{}", host_extension);
                     let fn_data_device_ident = format_ident!("data_{}", device_extension);
-                    let fn_deep_copy_hth_ident = format_ident!("deep_copy_hth_{}", raw_extension);
-                    let fn_deep_copy_htd_ident = format_ident!("deep_copy_htd_{}", raw_extension);
-                    let fn_deep_copy_dth_ident = format_ident!("deep_copy_dth_{}", raw_extension);
-                    let fn_deep_copy_dtd_ident = format_ident!("deep_copy_dtd_{}", raw_extension);
                     let fn_create_mirror_hth_ident =
                         format_ident!("create_mirror_hth_{}", raw_extension);
                     let fn_create_mirror_dth_ident =
@@ -236,14 +248,7 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_data_host_ident(view: *const #host_view_holder_ident) -> *const #ty;
                         #[allow(dead_code)]
                         unsafe fn #fn_data_device_ident(view: *const #device_view_holder_ident) -> *const #ty;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_deep_copy_hth_ident(dest: *mut #host_view_holder_ident, src: *const #host_view_holder_ident);
-                        #[allow(dead_code)]
-                        unsafe fn #fn_deep_copy_htd_ident(dest: *mut #device_view_holder_ident, src: *const #host_view_holder_ident);
-                        #[allow(dead_code)]
-                        unsafe fn #fn_deep_copy_dth_ident(dest: *mut #host_view_holder_ident, src: *const #device_view_holder_ident);
-                        #[allow(dead_code)]
-                        unsafe fn #fn_deep_copy_dtd_ident(dest: *mut #device_view_holder_ident, src: *const #device_view_holder_ident);
+                        #deep_copy_decls_config
                         #[allow(dead_code)]
                         unsafe fn #fn_create_mirror_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
                         #[allow(dead_code)]
@@ -379,30 +384,9 @@ inline void kokkos_finalize() {{
                             }
                         }
                     });
-                    deep_copy_matches_impls.push(quote! {
-                        ViewHolder::#host_view_holder_extension_ident(v1) => {
-                            match src.view_holder {
-                                ViewHolder::#host_view_holder_extension_ident(v2) => unsafe {
-                                    #fn_deep_copy_hth_ident(v1 as *mut _, v2 as *const _);
-                                },
-                                ViewHolder::#device_view_holder_extension_ident(v2) => unsafe {
-                                    #fn_deep_copy_dth_ident(v1 as *mut _, v2 as *const _);
-                                },
-                                _ => unreachable!()
-                            }
-                        },
-                        ViewHolder::#device_view_holder_extension_ident(v1) => {
-                            match src.view_holder {
-                                ViewHolder::#device_view_holder_extension_ident(v2) => unsafe {
-                                    #fn_deep_copy_dtd_ident(v1 as *mut _, v2 as *const _);
-                                },
-                                ViewHolder::#host_view_holder_extension_ident(v2) => unsafe {
-                                    #fn_deep_copy_htd_ident(v1 as *mut _, v2 as *const _);
-                                },
-                                _ => unreachable!()
-                            }
-                        }
 
+                    deep_copy_matches_impls.push(quote! {
+                        #deep_copy_match_config
                     });
 
                     create_mirror_matches_impls.push(quote! {
@@ -563,21 +547,7 @@ const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* v
     return view->get_view().data();
 }}
 
-void deep_copy_hth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{host_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
-}}
-
-void deep_copy_dth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{device_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
-}}
-
-void deep_copy_htd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{host_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
-}}
-
-void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{device_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
-}}
+{deep_copy_cpp_config_string}
 
 ViewHolder_{host_extension}* create_mirror_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
     auto mirror_view = Kokkos::create_mirror(Kokkos::HostSpace(), src->get_view());

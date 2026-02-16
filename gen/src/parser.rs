@@ -3,7 +3,7 @@ use syn::{LitInt, Path, Token, parenthesized, parse::ParseStream};
 
 // The data types we want to accept inside the views.
 // This is subject to change.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum ViewDataType {
     F64,
     F32,
@@ -90,7 +90,7 @@ impl ToCppTypeStr for ViewDataType {
 }
 
 /// This enum represents the number of dimensions of a View.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Dimension {
     Dim0,
     Dim1,
@@ -169,7 +169,7 @@ impl From<&Dimension> for usize {
 }
 
 /// This enum represents the desired Layout of the View (associated to Kokkos::LayoutRight and Kokkos::LayoutLeft)
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Layout {
     LayoutRight,
     LayoutLeft,
