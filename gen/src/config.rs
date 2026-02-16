@@ -1,6 +1,6 @@
-use crate::parser::{Dimension, Layout, ViewDataType};
+use crate::parser::{Dimension, Layout, ViewDataType, ToCppTypeStr};
 use quote::format_ident;
-use syn::Ident;
+use syn::{Ident, Type};
 
 // Struct holding the data_type, the dimension and the layout of a View to be implemented.
 // This struct gives access to different methods to generate the Idents, Types and Strings necessary for the code generation in gen/src/lib.rs
@@ -18,6 +18,31 @@ impl ConfigTypeDimLayout {
             dimension,
             layout,
         }
+    }
+    
+    // Returns the data type of the view, in a String
+    pub fn get_data_type(&self) -> String {
+        self.data_type.to_string()
+    }
+
+    // Returns the layout of the view, in a String
+    pub fn get_layout(&self) -> String {
+        self.layout.to_string()
+    }
+
+    // Returns the dimension of the view, in a String "Dim{i}"
+    pub fn get_dimension_string(&self) -> String {
+        self.dimension.to_string()
+    }
+
+    // Returns the C++ equivalent of the data type of the view, in a String
+    pub fn get_cpp_type(&self) -> String {
+        self.data_type.cpp_type()
+    }
+
+    // Returns the dimension of the view, in a u8
+    pub fn get_dim_u8(&self) -> u8 {
+        (&self.dimension).into()
     }
 
     // Returns a concatenation of the data_type, the dimension and the layout, separated by '_', in a String.
@@ -85,6 +110,21 @@ impl ConfigTypeDimLayout {
     // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
     pub fn get_device_view_holder_ident(&self) -> Ident {
         format_ident!("ViewHolder_{}", self.get_device_extension())
+    }
+
+       // Returns a Vector of Idents, of length the dimension of the view, used for functions that take a number of parameters equal to this dimension (for example indexation)
+    pub fn get_args_idents(&self) -> Vec<Ident> {
+        (0_usize..(&self.dimension).into())
+            .map(|i| format_ident!("i{i}"))
+            .collect::<Vec<Ident>>()
+    }
+
+    // Returns a Vector Types, of length the dimension of the view, used to specify the types of the Idents from 'get_args_ident' for functions declarations.
+    pub fn get_args_types(&self) -> Vec<Type> {
+        let usize_ty: Type = syn::parse_str("usize").unwrap();
+        (0_usize..(&self.dimension).into())
+            .map(|_| usize_ty.clone())
+            .collect::<Vec<Type>>()
     }
 }
 
