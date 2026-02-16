@@ -1,6 +1,10 @@
 mod config;
-mod deep_copy_gen;
 mod function_trait;
+mod method_trait;
+mod method_extent;
+mod method_data;
+mod deep_copy_gen;
+mod view_gen;
 mod parser;
 
 use config::ConfigTypeDimLayout;
