@@ -45,6 +45,11 @@ impl ConfigTypeDimLayout {
         (&self.dimension).into()
     }
 
+    // Returns a String which is a concatenation of '*', dimension times (useful for Kokkos' View template)
+    pub fn get_kokkos_dim_stars(&self) -> String {
+        '*'.to_string().repeat(self.get_dim_u8() as usize)
+    }
+
     // Returns a concatenation of the data_type, the dimension and the layout, separated by '_', in a String.
     // Used for the functions, structs and enums declarations.
     pub fn get_raw_extension(&self) -> String {
@@ -125,6 +130,61 @@ impl ConfigTypeDimLayout {
         (0_usize..(&self.dimension).into())
             .map(|_| usize_ty.clone())
             .collect::<Vec<Type>>()
+    }
+
+    // Returns a String which is the concatenation of Kokkos::View<, followed with the template parameters associated to the view, then Kokkos::HostSpace>.
+    pub fn get_kokkos_host_view_ty_str(&self) -> String {
+        format!(
+            "Kokkos::View<{}{}, Kokkos::{}, Kokkos::HostSpace>",
+            self.get_cpp_type(),
+            self.get_kokkos_dim_stars(),
+            self.get_layout(),
+        )
+    }
+    // Returns a String which is the concatenation of Kokkos::View<, followed with the template parameters associated to the view, then Kokkos::DefaultExecutionSpace::memory_space>.
+    pub fn get_kokkos_device_view_ty_str(&self) -> String {
+        format!(
+            "Kokkos::View<{}{}, Kokkos::{}, Kokkos::DefaultExecutionSpace::memory_space>",
+            self.get_cpp_type(),
+            self.get_kokkos_dim_stars(),
+            self.get_layout(),
+        )
+    }
+    // Returns a String which is the concatenation of Kokkos::View<, followed with the template parameters associated to the view, then Kokkos::MemoryTraits<Kokkos::Unmanaged>>.
+    pub fn get_kokkos_host_view_unmanaged_ty_str(&self) -> String {
+        format!(
+            "Kokkos::View<const {}{}, Kokkos::{}, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>>",
+            self.get_cpp_type(),
+            self.get_kokkos_dim_stars(),
+            self.get_layout(),
+        )
+    }
+
+    // Returns a String which is a concatenation of 'size_t i{k},', dimension times, representing the indexes over the different dimensions of the view, used as parameters by some functions.
+    pub fn get_view_indexes_args(&self) -> String {
+        let mut at_view_index_args = (0..self.get_dim_u8())
+            .map(|i| format!("size_t i{},", i))
+            .collect::<String>();
+        at_view_index_args.pop();
+        return at_view_index_args;
+    }
+
+    // Returns a String which is the concatenation of 'i{k},', used as parameters of dimension number, used, for example, for indexing the views along their multiple dimensions.
+    pub fn get_view_indexes(&self) -> String {
+        let mut at_view_index = (0..self.get_dim_u8())
+            .map(|i| format!("i{},", i))
+            .collect::<String>();
+        at_view_index.pop();
+        return at_view_index;
+    }
+
+    // Returns a String which is the concatenation of 'dimensions[{i}],', dimension times, used for the views creation to index through the dimensions passed as parameters inside a Rust::Slice.
+    pub fn get_dimensions_args(&self) -> String {
+        let mut create_view_dims_args = (0..self.get_dim_u8())
+            .map(|i| format!("dimensions[{}],", i))
+            .collect::<String>();
+        create_view_dims_args.pop();
+        return create_view_dims_args;
     }
 }
 
