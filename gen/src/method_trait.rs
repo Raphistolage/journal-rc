@@ -47,6 +47,13 @@ impl<'a> HostMethods<'a> {
             }
         }
     }
+
+    pub fn cpp_impl_to_string(&self) -> String {
+        match self {
+            Self::Extent(m) => m.get_cpp_config().to_string(),
+            Self::Data(m) => m.get_cpp_config().to_string(),
+        }
+    }
 }
 
 pub enum DeviceMethods<'a> {
@@ -77,6 +84,12 @@ impl<'a> DeviceMethods<'a> {
                 let stream = m.get_method_rust_impl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+        }
+    }
+    pub fn cpp_impl_to_string(&self) -> String {
+        match self {
+            Self::Extent(m) => m.get_cpp_config().to_string(),
+            Self::Data(m) => m.get_cpp_config().to_string(),
         }
     }
 }
