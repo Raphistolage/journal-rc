@@ -1,11 +1,82 @@
-use quote::ToTokens;
+use proc_macro2::{Group, TokenStream};
+use quote::{ToTokens, TokenStreamExt, quote};
+
+use crate::{
+    method_data::{DataDeviceMethod, DataHostMethod},
+    method_extent::{ExtentDeviceMethod, ExtentHostMethod},
+};
 
 // Trait responsible for the View's methods generation. The three parts are to be used in different quote! and String generation :
 // - get_method_rust_config returns a struct implementing ToTokens, to be used in the functions declarations inside the generated Cxx bridge
 // - get_method_decl_config returns a struct implementing ToTokens, to be used in the user exposed function, inside the match over the ViewHolder type.
-// - get_cpp_config returns a struct implementing ToString, to be used for producing a String corresponding to the C++ implementation of the function.
+// - get_cpp_config returns a struct implementing ToString, to be used for producing a String corresponding to the C++ implementation of the method.
 pub trait MethodBridgeGenerator {
     fn get_method_rust_impl_config(&self) -> impl ToTokens;
     fn get_method_decl_config(&self) -> impl ToTokens;
     fn get_cpp_config(&self) -> impl ToString;
+}
+
+pub enum HostMethods<'a> {
+    Extent(ExtentHostMethod<'a>),
+    Data(DataHostMethod<'a>),
+}
+
+impl<'a> HostMethods<'a> {
+    pub fn decl_to_tokens(&self, tokens: &mut TokenStream) {
+        match self {
+            Self::Extent(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+            Self::Data(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+        }
+    }
+
+    pub fn impl_to_tokens(&self, tokens: &mut TokenStream) {
+        match self {
+            Self::Extent(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+            Self::Data(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+        }
+    }
+}
+
+pub enum DeviceMethods<'a> {
+    Extent(ExtentDeviceMethod<'a>),
+    Data(DataDeviceMethod<'a>),
+}
+
+impl<'a> DeviceMethods<'a> {
+    pub fn decl_to_tokens(&self, tokens: &mut TokenStream) {
+        match self {
+            Self::Extent(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+            Self::Data(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+        }
+    }
+    pub fn impl_to_tokens(&self, tokens: &mut TokenStream) {
+        match self {
+            Self::Extent(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+            Self::Data(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
+        }
+    }
 }
