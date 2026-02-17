@@ -34,15 +34,14 @@ impl<'a> ViewGenConfig<'a> {
 }
 
 impl<'a> ViewGenConfig<'a> {
-    pub fn get_host_methods_decl_config(&self) -> impl ToTokens {
-        MethodsHostDeclsConfig {
-            host_methods: &self.host_methods,
-        }
-    }
-
-    pub fn get_device_methods_decl_config(&self) -> impl ToTokens {
-        MethodsDeviceDeclsConfig {
-            device_methods: &self.device_methods,
+    pub fn get_decls_config(&self) -> impl ToTokens {
+        ViewDeclsConfig {
+            host_methods_decls_config: MethodsHostDeclsConfig {
+                host_methods: &self.host_methods,
+            },
+            device_methods_decls_config: MethodsDeviceDeclsConfig {
+                device_methods: &self.device_methods,
+            },
         }
     }
 
@@ -94,6 +93,26 @@ impl<'a> ToTokens for MethodsDeviceDeclsConfig<'a> {
         for method in self.device_methods {
             method.decl_to_tokens(tokens);
         }
+    }
+}
+
+pub struct ViewDeclsConfig<'a> {
+    host_methods_decls_config: MethodsHostDeclsConfig<'a>,
+    device_methods_decls_config: MethodsDeviceDeclsConfig<'a>,
+}
+
+impl<'a> ToTokens for ViewDeclsConfig<'a> {
+    fn to_tokens(&self, tokens: &mut TokenStream) {
+        let host_methods = &self.host_methods_decls_config;
+        let device_methods = &self.device_methods_decls_config;
+
+        tokens.append(Group::new(
+            Delimiter::None,
+            quote! {
+                #host_methods
+                #device_methods
+            },
+        ));
     }
 }
 
@@ -214,6 +233,7 @@ struct MethodsHostCPPConfig<'a> {
     host_methods: &'a Vec<HostMethods<'a>>,
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl<'a> ToString for MethodsHostCPPConfig<'a> {
     fn to_string(&self) -> String {
         let mut res_string = String::new();
