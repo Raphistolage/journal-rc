@@ -56,6 +56,7 @@ struct DataHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl<'a> ToString for DataHostMethodCPPConfig<'a> {
     fn to_string(&self) -> String {
         let host_extension = &self.config.get_host_extension();
@@ -141,6 +142,7 @@ struct DataDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl<'a> ToString for DataDeviceMethodCPPConfig<'a> {
     fn to_string(&self) -> String {
         let device_extension = &self.config.get_device_extension();
