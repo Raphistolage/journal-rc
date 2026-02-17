@@ -95,10 +95,10 @@ inline void kokkos_finalize() {{
                         deep_copy_config.get_func_cpp_config().to_string();
 
                     let view_config = ViewGenConfig::new(&config);
+                    let view_decls_config = view_config.get_decls_config();
                     let view_impl_config = view_config.get_impl_config();
                     let view_cpp_config = view_config.get_cpp_impl_config().to_string();
 
-                    let cpp_type = data_type.cpp_type();
                     let rust_type_str = data_type.to_string();
                     let ty: Type = syn::parse_str(&rust_type_str).unwrap();
 
@@ -106,15 +106,12 @@ inline void kokkos_finalize() {{
                     let dim_ty: Type = syn::parse_str(&dim_str).unwrap();
                     let dim_val_usize: usize = (&dimension).into();
                     let dim_val_u8: u8 = (&dimension).into();
-                    let kokkos_dim_stars: String = '*'.to_string().repeat(dim_val_usize);
 
                     let layout_str = layout.to_string();
                     let layout_ty: Type = syn::parse_str(&layout_str).unwrap();
 
                     let host_mem_space_str = host_mem_space.to_string();
-                    let host_mem_space_ty: Type = syn::parse_str(&host_mem_space_str).unwrap();
                     let device_mem_space_str = device_mem_space.to_string();
-                    let device_mem_space_ty: Type = syn::parse_str(&device_mem_space_str).unwrap();
 
                     if !implemented_dttype.contains(&data_type) {
                         dttype_impls.push(quote! {
@@ -190,10 +187,6 @@ inline void kokkos_finalize() {{
                     let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
                     let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
                     let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
-                    let fn_extent_host_ident = format_ident!("extent_{}", host_extension);
-                    let fn_extent_device_ident = format_ident!("extent_{}", device_extension);
-                    let fn_data_host_ident = format_ident!("data_{}", host_extension);
-                    let fn_data_device_ident = format_ident!("data_{}", device_extension);
                     let fn_create_mirror_hth_ident =
                         format_ident!("create_mirror_hth_{}", raw_extension);
                     let fn_create_mirror_dth_ident =
@@ -248,14 +241,7 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#ty]) -> *mut #device_view_holder_ident;
                         #[allow(dead_code)]
                         unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #ty;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_extent_host_ident(view: *const #host_view_holder_ident, dim: i32) -> usize;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_extent_device_ident(view: *const #device_view_holder_ident, dim: i32) -> usize;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_data_host_ident(view: *const #host_view_holder_ident) -> *const #ty;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_data_device_ident(view: *const #device_view_holder_ident) -> *const #ty;
+                        #view_decls_config
                         #deep_copy_decls_config
                         #[allow(dead_code)]
                         unsafe fn #fn_create_mirror_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
@@ -294,11 +280,6 @@ inline void kokkos_finalize() {{
                         #host_view_holder_extension_ident(*mut #host_view_holder_ident),
                         #device_view_holder_extension_ident(*mut #device_view_holder_ident)
                     });
-
-                    let usize_ty: Type = syn::parse_str("usize").unwrap();
-                    let index_args = (0..dim_val_usize)
-                        .map(|_| usize_ty.clone())
-                        .collect::<Vec<Type>>();
 
                     views_impls.push(quote! {
                         #view_impl_config
@@ -376,32 +357,6 @@ inline void kokkos_finalize() {{
                             }
                         }
                     });
-
-                    let kokkos_host_view_ty_str = format!(
-                        "Kokkos::View<{}{}, Kokkos::{}, Kokkos::HostSpace>",
-                        cpp_type, kokkos_dim_stars, layout_str,
-                    );
-                    let kokkos_device_view_ty_str = format!(
-                        "Kokkos::View<{}{}, Kokkos::{}, Kokkos::DefaultExecutionSpace::memory_space>",
-                        cpp_type, kokkos_dim_stars, layout_str,
-                    );
-                    let kokkos_view_unmanaged_ty_str = format!(
-                        "Kokkos::View<const {}{}, Kokkos::{}, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>>",
-                        cpp_type, kokkos_dim_stars, layout_str,
-                    );
-                    let mut create_view_dims_args = (0..dim_val_usize)
-                        .map(|i| format!("dimensions[{}],", i))
-                        .collect::<String>();
-                    create_view_dims_args.pop();
-
-                    let mut at_view_index_args = (0..dim_val_usize)
-                        .map(|i| format!("size_t i{},", i))
-                        .collect::<String>();
-                    at_view_index_args.pop();
-                    let mut at_view_index = (0..dim_val_usize)
-                        .map(|i| format!("i{},", i))
-                        .collect::<String>();
-                    at_view_index.pop();
 
                     to_write_cpp.push_str(&format!(
                         "
