@@ -15,7 +15,7 @@ use quote::{format_ident, quote};
 use std::fs;
 use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 
-use crate::function_trait::FunctionBridgeGenerator;
+use crate::{function_trait::FunctionBridgeGenerator, view_gen::ViewGenConfig};
 
 /// Core of the Krokkos crate.
 ///
@@ -93,6 +93,10 @@ inline void kokkos_finalize() {{
                     let deep_copy_match_config = deep_copy_config.get_func_matchs_config();
                     let deep_copy_cpp_config_string =
                         deep_copy_config.get_func_cpp_config().to_string();
+
+                    let view_config = ViewGenConfig::new(&config);
+                    let view_impl_config = view_config.get_impl_config();
+                    let view_cpp_config = view_config.get_cpp_impl_config().to_string();
 
                     let cpp_type = data_type.cpp_type();
                     let rust_type_str = data_type.to_string();
@@ -297,96 +301,7 @@ inline void kokkos_finalize() {{
                         .collect::<Vec<Type>>();
 
                     views_impls.push(quote! {
-                        impl View<#ty, #dim_ty, #layout_ty, #host_mem_space_ty> {
-                            #[allow(dead_code)]
-                            pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#ty]) -> Self {
-                                let dims: #dim_ty = shape.into();
-                                Self{
-                                    view_holder: ViewHolder::#host_view_holder_extension_ident(unsafe {#fn_create_host_ident(dims.into(), data)}),
-                                    _marker: PhantomData,
-                                }
-                            }
-
-                            #[allow(dead_code)]
-                            pub fn get_view(&self) -> *const #host_view_holder_ident {
-                                match self.view_holder {
-                                    ViewHolder::#host_view_holder_extension_ident(v) => v as *const _,
-                                    _ => unreachable!(),
-                                }
-                            }
-
-                            #[allow(dead_code)]
-                            pub fn extent(&self, dim: u8) -> Result<usize, &str> {
-                                if dim < #dim_ty::NDIM {
-                                    match self.view_holder {
-                                        ViewHolder::#host_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_host_ident(v as *const _, dim as i32)}),
-                                        _ => unreachable!(),
-                                    }
-                                } else {
-                                    Err("Extent dimension out of range.")
-                                }
-                            }
-                            #[allow(dead_code)]
-                            pub fn data(&self) -> *const #ty {
-                                match self.view_holder {
-                                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe {#fn_data_host_ident(v as *const _)},
-                                    _ => unreachable!(),
-                                }
-                            }
-                        }
-
-                        #[allow(unused_parens)]
-                        impl Index<(#(#index_args),*)> for View<#ty, #dim_ty, #layout_ty, #host_mem_space_ty> {
-                            type Output = #ty;
-
-                            fn index(&self, (#(#fn_get_at_args),*): (#(#index_args),*)) -> &Self::Output {
-                                match self.view_holder {
-                                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe {
-                                        #fn_get_at_ident(v as *const _, #(#fn_get_at_args),*)
-                                    },
-                                    _ => unreachable!(),
-                                }
-                            }
-                        }
-
-                        impl View<#ty, #dim_ty, #layout_ty, #device_mem_space_ty> {
-                            #[allow(dead_code)]
-                            pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#ty]) -> Self {
-                                let dims: #dim_ty = shape.into();
-                                Self{
-                                    view_holder: ViewHolder::#device_view_holder_extension_ident(unsafe {#fn_create_device_ident(dims.into(), data)}),
-                                    _marker: PhantomData,
-                                }
-                            }
-
-                            #[allow(dead_code)]
-                            pub fn get_view(&self) -> *const #device_view_holder_ident {
-                                match self.view_holder {
-                                    ViewHolder::#device_view_holder_extension_ident(v) => v as *const _,
-                                    _ => unreachable!(),
-                                }
-                            }
-
-                            #[allow(dead_code)]
-                            pub fn extent(&self, dim: u8) -> Result<usize, &str> {
-                                if dim < #dim_ty::NDIM {
-                                    match self.view_holder {
-                                        ViewHolder::#device_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_device_ident(v as *const _, dim as i32)}),
-                                        _ => unreachable!(),
-                                    }
-                                } else {
-                                    Err("Extent dimension out of range.")
-                                }
-                            }
-
-                            #[allow(dead_code)]
-                            pub fn data(&self) -> *const #ty {
-                                match self.view_holder {
-                                    ViewHolder::#device_view_holder_extension_ident(v) => unsafe {#fn_data_device_ident(v as *const _)},
-                                    _ => unreachable!(),
-                                }
-                            }
-                        }
+                        #view_impl_config
                     });
 
                     deep_copy_matches_impls.push(quote! {
@@ -490,66 +405,7 @@ inline void kokkos_finalize() {{
 
                     to_write_cpp.push_str(&format!(
                         "
-
-struct ViewHolder_{host_extension} {{
-    {kokkos_host_view_ty_str} view; 
-
-    ViewHolder_{host_extension}({kokkos_host_view_ty_str} view) : view(view) {{}}
-
-    {kokkos_host_view_ty_str} get_view() const {{
-        return view;
-    }}
-
-    const {cpp_type}& at ({at_view_index_args}) const {{
-        return view({at_view_index});
-    }}
-
-}};
-
-ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
-    {kokkos_host_view_ty_str} host_view(\"krokkos_view_{host_extension}\", {create_view_dims_args});
-    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {create_view_dims_args});
-    Kokkos::deep_copy(host_view, rust_view);
-    return new ViewHolder_{host_extension}(host_view);
-}}
-
-const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view, {at_view_index_args}) {{
-    return view->at({at_view_index});
-}}
-
-size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim) {{
-    return view->get_view().extent(dim);
-}}
-
-const {cpp_type}* data_{host_extension}(const ViewHolder_{host_extension}* view) {{
-    return view->get_view().data();
-}}
-
-struct ViewHolder_{device_extension} {{
-    {kokkos_device_view_ty_str} view; 
-
-    ViewHolder_{device_extension}({kokkos_device_view_ty_str} view) : view(view) {{}}
-
-    {kokkos_device_view_ty_str} get_view() const {{
-        return view;
-    }}
-
-}};
-
-ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
-    {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\", {create_view_dims_args});
-    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {create_view_dims_args});
-    Kokkos::deep_copy(device_view, rust_view);
-    return new ViewHolder_{device_extension}(device_view);
-}}
-
-size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int dim) {{
-    return view->get_view().extent(dim);
-}}
-
-const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* view) {{
-    return view->get_view().data();
-}}
+{view_cpp_config}
 
 {deep_copy_cpp_config_string}
 
