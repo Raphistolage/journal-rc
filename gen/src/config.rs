@@ -166,7 +166,7 @@ impl ConfigTypeDimLayout {
             .map(|i| format!("size_t i{},", i))
             .collect::<String>();
         at_view_index_args.pop();
-        return at_view_index_args;
+        at_view_index_args
     }
 
     // Returns a String which is the concatenation of 'i{k},', used as parameters of dimension number, used, for example, for indexing the views along their multiple dimensions.
@@ -175,7 +175,7 @@ impl ConfigTypeDimLayout {
             .map(|i| format!("i{},", i))
             .collect::<String>();
         at_view_index.pop();
-        return at_view_index;
+        at_view_index
     }
 
     // Returns a String which is the concatenation of 'dimensions[{i}],', dimension times, used for the views creation to index through the dimensions passed as parameters inside a Rust::Slice.
@@ -184,7 +184,7 @@ impl ConfigTypeDimLayout {
             .map(|i| format!("dimensions[{}],", i))
             .collect::<String>();
         create_view_dims_args.pop();
-        return create_view_dims_args;
+        create_view_dims_args
     }
 }
 
