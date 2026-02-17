@@ -1,10 +1,8 @@
-use std::sync::Arc;
-
 use crate::{
     config::ConfigTypeDimLayout,
     method_data::{DataDeviceMethod, DataHostMethod},
-    method_extent::{ExtentDeviceMethod, ExtentHostMethod, ExtentHostMethodDeclConfig},
-    method_trait::{DeviceMethods, HostMethods, MethodBridgeGenerator},
+    method_extent::{ExtentDeviceMethod, ExtentHostMethod},
+    method_trait::{DeviceMethods, HostMethods},
 };
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
@@ -36,32 +34,39 @@ impl<'a> ViewGenConfig<'a> {
 }
 
 impl<'a> ViewGenConfig<'a> {
-    fn get_host_methods_decl_config(&self) -> impl ToTokens {
+    pub fn get_host_methods_decl_config(&self) -> impl ToTokens {
         MethodsHostDeclsConfig {
             host_methods: &self.host_methods,
         }
     }
 
-    fn get_device_methods_decl_config(&self) -> impl ToTokens {
+    pub fn get_device_methods_decl_config(&self) -> impl ToTokens {
         MethodsDeviceDeclsConfig {
             device_methods: &self.device_methods,
         }
     }
 
-    fn get_host_methods_rust_impl_config(&self) -> impl ToTokens {
-        MethodsHostRustImplConfig {
-            host_methods: &self.host_methods,
+    pub fn get_impl_config(&self) -> impl ToTokens {
+        ViewImplConfig {
+            config: &self.config,
+            host_methods_impl_config: MethodsHostRustImplConfig {
+                host_methods: &self.host_methods,
+            },
+            device_methods_impl_config: MethodsDeviceRustImplConfig {
+                device_methods: &self.device_methods,
+            },
         }
     }
 
-    fn get_device_methods_rust_impl_config(&self) -> impl ToTokens {
-        MethodsDeviceRustImplConfig {
-            device_methods: &self.device_methods,
-        }
-    }
-    fn get_methods_cpp_impl_config(&self) -> impl ToString {
-        MethodsCPPConfig {
+    pub fn get_cpp_impl_config(&self) -> impl ToString {
+        ViewCPPConfig {
             config: self.config,
+            host_cpp_config: MethodsHostCPPConfig {
+                host_methods: &self.host_methods,
+            },
+            device_cpp_config: MethodsDeviceCPPConfig {
+                device_methods: &self.device_methods,
+            },
         }
     }
 }
@@ -205,35 +210,108 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by DeepCopyDeclsConfig.
-pub struct DeepCopyCPPConfig<'a> {
+struct MethodsHostCPPConfig<'a> {
+    host_methods: &'a Vec<HostMethods<'a>>,
+}
+
+impl<'a> ToString for MethodsHostCPPConfig<'a> {
+    fn to_string(&self) -> String {
+        let mut res_string = String::new();
+        for method in self.host_methods {
+            res_string.push_str(method.cpp_impl_to_string().as_str());
+        }
+        return res_string;
+    }
+}
+
+struct MethodsDeviceCPPConfig<'a> {
+    device_methods: &'a Vec<DeviceMethods<'a>>,
+}
+
+impl<'a> ToString for MethodsDeviceCPPConfig<'a> {
+    fn to_string(&self) -> String {
+        let mut res_string = String::new();
+        for method in self.device_methods {
+            res_string.push_str(method.cpp_impl_to_string().as_str());
+        }
+        return res_string;
+    }
+}
+
+pub struct ViewCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
+    host_cpp_config: MethodsHostCPPConfig<'a>,
+    device_cpp_config: MethodsDeviceCPPConfig<'a>,
 }
 
 #[allow(clippy::to_string_trait_impl)]
-impl<'a> ToString for DeepCopyCPPConfig<'a> {
+impl<'a> ToString for ViewCPPConfig<'a> {
     fn to_string(&self) -> String {
-        let raw_extension = &self.config.get_raw_extension();
         let host_extension = &self.config.get_host_extension();
         let device_extension = &self.config.get_device_extension();
 
+        let cpp_type = &self.config.get_cpp_type();
+        let view_indexes_args = &self.config.get_view_indexes_args();
+        let view_indexes = &self.config.get_view_indexes();
+        let dimensions_args = &self.config.get_dimensions_args();
+
+        let kokkos_host_view_ty_str = &self.config.get_kokkos_host_view_ty_str();
+        let kokkos_device_view_ty_str = &self.config.get_kokkos_device_view_ty_str();
+        let kokkos_view_unmanaged_ty_str = &self.config.get_kokkos_host_view_unmanaged_ty_str();
+
+        let host_methods_cpp_impl = &self.host_cpp_config.to_string();
+        let device_methods_cpp_impl = &self.device_cpp_config.to_string();
+
         format!(
 "
-void deep_copy_hth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{host_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
+struct ViewHolder_{host_extension} {{
+    {kokkos_host_view_ty_str} view; 
+
+    ViewHolder_{host_extension}({kokkos_host_view_ty_str} view) : view(view) {{}}
+
+    {kokkos_host_view_ty_str} get_view() const {{
+        return view;
+    }}
+
+    const {cpp_type}& at ({view_indexes_args}) const {{
+        return view({view_indexes});
+    }}
+
+}};
+
+ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
+    {kokkos_host_view_ty_str} host_view(\"krokkos_view_{host_extension}\", {dimensions_args});
+    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
+    Kokkos::deep_copy(host_view, rust_view);
+    return new ViewHolder_{host_extension}(host_view);
 }}
 
-void deep_copy_dth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{device_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
+const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view, {view_indexes_args}) {{
+    return view->at({view_indexes});
 }}
 
-void deep_copy_htd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{host_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
+{host_methods_cpp_impl}
+
+struct ViewHolder_{device_extension} {{
+    {kokkos_device_view_ty_str} view; 
+
+    ViewHolder_{device_extension}({kokkos_device_view_ty_str} view) : view(view) {{}}
+
+    {kokkos_device_view_ty_str} get_view() const {{
+        return view;
+    }}
+
+}};
+
+ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
+    {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\", {dimensions_args});
+    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
+    Kokkos::deep_copy(device_view, rust_view);
+    return new ViewHolder_{device_extension}(device_view);
 }}
 
-void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{device_extension}* src) {{
-    Kokkos::deep_copy(dest->get_view(), src->get_view());
-}}"
+{device_methods_cpp_impl}
+"
         )
     }
 }
