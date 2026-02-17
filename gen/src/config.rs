@@ -1,4 +1,4 @@
-use crate::parser::{Dimension, Layout, ViewDataType, ToCppTypeStr};
+use crate::parser::{Dimension, Layout, ToCppTypeStr, ViewDataType};
 use quote::format_ident;
 use syn::{Ident, Type};
 
@@ -19,10 +19,10 @@ impl ConfigTypeDimLayout {
             layout,
         }
     }
-    
+
     // Returns the data type of the view, in a String
-    pub fn get_data_type(&self) -> String {
-        self.data_type.to_string()
+    pub fn get_data_type(&self) -> Type {
+        syn::parse_str(self.data_type.to_string().as_str()).unwrap()
     }
 
     // Returns the layout of the view, in a String
@@ -112,7 +112,7 @@ impl ConfigTypeDimLayout {
         format_ident!("ViewHolder_{}", self.get_device_extension())
     }
 
-       // Returns a Vector of Idents, of length the dimension of the view, used for functions that take a number of parameters equal to this dimension (for example indexation)
+    // Returns a Vector of Idents, of length the dimension of the view, used for functions that take a number of parameters equal to this dimension (for example indexation)
     pub fn get_args_idents(&self) -> Vec<Ident> {
         (0_usize..(&self.dimension).into())
             .map(|i| format_ident!("i{i}"))
