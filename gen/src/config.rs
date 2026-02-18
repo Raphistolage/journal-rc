@@ -1,12 +1,6 @@
-<<<<<<< feature/refactor-view_generator_v2
 use crate::parser::{Dimension, Layout, ToCppTypeStr, ViewDataType};
 use quote::format_ident;
 use syn::{Ident, Type};
-=======
-use crate::parser::{Dimension, Layout, ViewDataType};
-use quote::format_ident;
-use syn::Ident;
->>>>>>> main
 
 // Struct holding the data_type, the dimension and the layout of a View to be implemented.
 // This struct gives access to different methods to generate the Idents, Types and Strings necessary for the code generation in gen/src/lib.rs
@@ -26,7 +20,6 @@ impl ConfigTypeDimLayout {
         }
     }
 
-<<<<<<< feature/refactor-view_generator_v2
     // Returns the data type of the view, in a String
     pub fn get_data_type(&self) -> Type {
         syn::parse_str(self.data_type.to_string().as_str()).unwrap()
@@ -57,8 +50,6 @@ impl ConfigTypeDimLayout {
         '*'.to_string().repeat(self.get_dim_u8() as usize)
     }
 
-=======
->>>>>>> main
     // Returns a concatenation of the data_type, the dimension and the layout, separated by '_', in a String.
     // Used for the functions, structs and enums declarations.
     pub fn get_raw_extension(&self) -> String {
@@ -125,7 +116,6 @@ impl ConfigTypeDimLayout {
     pub fn get_device_view_holder_ident(&self) -> Ident {
         format_ident!("ViewHolder_{}", self.get_device_extension())
     }
-<<<<<<< feature/refactor-view_generator_v2
 
     // Returns a Vector of Idents, of length the dimension of the view, used for functions that take a number of parameters equal to this dimension (for example indexation)
     pub fn get_args_idents(&self) -> Vec<Ident> {
@@ -196,8 +186,6 @@ impl ConfigTypeDimLayout {
         create_view_dims_args.pop();
         create_view_dims_args
     }
-=======
->>>>>>> main
 }
 
 #[cfg(test)]
