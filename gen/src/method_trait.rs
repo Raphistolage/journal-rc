@@ -16,12 +16,14 @@ pub trait MethodBridgeGenerator {
     fn get_cpp_config(&self) -> impl ToString;
 }
 
+// An enum to represent any of the methods of the View<T,D,L,HostSpace>. Used to store the Methods structs inside a vector.
 pub enum HostMethods<'a> {
     Extent(ExtentHostMethod<'a>),
     Data(DataHostMethod<'a>),
 }
 
 impl<'a> HostMethods<'a> {
+    // Access method to reach the ToTokens impl of the underlying MethodDeclConfig stored in the enum's instantiation.
     pub fn decl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -35,6 +37,7 @@ impl<'a> HostMethods<'a> {
         }
     }
 
+    // Access method to reach the ToTokens impl of the underlying MethodImplConfig stored in the enum's instantiation.
     pub fn impl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -48,6 +51,7 @@ impl<'a> HostMethods<'a> {
         }
     }
 
+    // Access method to reach the ToString impl of the underlying MethodCppConfig stored in the enum's instantiation.
     pub fn cpp_impl_to_string(&self) -> String {
         match self {
             Self::Extent(m) => m.get_cpp_config().to_string(),
@@ -56,12 +60,14 @@ impl<'a> HostMethods<'a> {
     }
 }
 
+// An enum to represent any of the methods of the View<T,D,L,DeviceSpace>. Used to store the Methods structs inside a vector.
 pub enum DeviceMethods<'a> {
     Extent(ExtentDeviceMethod<'a>),
     Data(DataDeviceMethod<'a>),
 }
 
 impl<'a> DeviceMethods<'a> {
+    // Access method to reach the ToTokens impl of the underlying MethodDeclConfig stored in the enum's instantiation.
     pub fn decl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -74,6 +80,8 @@ impl<'a> DeviceMethods<'a> {
             }
         }
     }
+
+    // Access method to reach the ToTokens impl of the underlying MethodImplConfig stored in the enum's instantiation.
     pub fn impl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -86,6 +94,8 @@ impl<'a> DeviceMethods<'a> {
             }
         }
     }
+
+    // Access method to reach the ToString impl of the underlying MethodCppConfig stored in the enum's instantiation.
     pub fn cpp_impl_to_string(&self) -> String {
         match self {
             Self::Extent(m) => m.get_cpp_config().to_string(),
