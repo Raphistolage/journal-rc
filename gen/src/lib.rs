@@ -1,11 +1,15 @@
 mod config;
 mod deep_copy_gen;
 mod function_trait;
+<<<<<<< feature/refactor-view_generator_v2
 mod method_data;
 mod method_extent;
 mod method_trait;
 mod parser;
 mod view_gen;
+=======
+mod parser;
+>>>>>>> main
 
 use config::ConfigTypeDimLayout;
 use deep_copy_gen::DeepCopyConfig;
@@ -15,7 +19,11 @@ use quote::{format_ident, quote};
 use std::fs;
 use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 
+<<<<<<< feature/refactor-view_generator_v2
 use crate::{function_trait::FunctionBridgeGenerator, view_gen::ViewGenConfig};
+=======
+use crate::function_trait::FunctionBridgeGenerator;
+>>>>>>> main
 
 /// Core of the Krokkos crate.
 ///
@@ -94,11 +102,15 @@ inline void kokkos_finalize() {{
                     let deep_copy_cpp_config_string =
                         deep_copy_config.get_func_cpp_config().to_string();
 
+<<<<<<< feature/refactor-view_generator_v2
                     let view_config = ViewGenConfig::new(&config);
                     let view_decls_config = view_config.get_decls_config();
                     let view_impl_config = view_config.get_impl_config();
                     let view_cpp_config = view_config.get_cpp_impl_config().to_string();
 
+=======
+                    let cpp_type = data_type.cpp_type();
+>>>>>>> main
                     let rust_type_str = data_type.to_string();
                     let ty: Type = syn::parse_str(&rust_type_str).unwrap();
 
@@ -187,6 +199,13 @@ inline void kokkos_finalize() {{
                     let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
                     let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
                     let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
+<<<<<<< feature/refactor-view_generator_v2
+=======
+                    let fn_extent_host_ident = format_ident!("extent_{}", host_extension);
+                    let fn_extent_device_ident = format_ident!("extent_{}", device_extension);
+                    let fn_data_host_ident = format_ident!("data_{}", host_extension);
+                    let fn_data_device_ident = format_ident!("data_{}", device_extension);
+>>>>>>> main
                     let fn_create_mirror_hth_ident =
                         format_ident!("create_mirror_hth_{}", raw_extension);
                     let fn_create_mirror_dth_ident =
@@ -241,7 +260,18 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#ty]) -> *mut #device_view_holder_ident;
                         #[allow(dead_code)]
                         unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #ty;
+<<<<<<< feature/refactor-view_generator_v2
                         #view_decls_config
+=======
+                        #[allow(dead_code)]
+                        unsafe fn #fn_extent_host_ident(view: *const #host_view_holder_ident, dim: i32) -> usize;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_extent_device_ident(view: *const #device_view_holder_ident, dim: i32) -> usize;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_data_host_ident(view: *const #host_view_holder_ident) -> *const #ty;
+                        #[allow(dead_code)]
+                        unsafe fn #fn_data_device_ident(view: *const #device_view_holder_ident) -> *const #ty;
+>>>>>>> main
                         #deep_copy_decls_config
                         #[allow(dead_code)]
                         unsafe fn #fn_create_mirror_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
@@ -362,6 +392,69 @@ inline void kokkos_finalize() {{
                         "
 {view_cpp_config}
 
+<<<<<<< feature/refactor-view_generator_v2
+=======
+struct ViewHolder_{host_extension} {{
+    {kokkos_host_view_ty_str} view; 
+
+    ViewHolder_{host_extension}({kokkos_host_view_ty_str} view) : view(view) {{}}
+
+    {kokkos_host_view_ty_str} get_view() const {{
+        return view;
+    }}
+
+    const {cpp_type}& at ({at_view_index_args}) const {{
+        return view({at_view_index});
+    }}
+
+}};
+
+ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
+    {kokkos_host_view_ty_str} host_view(\"krokkos_view_{host_extension}\", {create_view_dims_args});
+    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {create_view_dims_args});
+    Kokkos::deep_copy(host_view, rust_view);
+    return new ViewHolder_{host_extension}(host_view);
+}}
+
+const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view, {at_view_index_args}) {{
+    return view->at({at_view_index});
+}}
+
+size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim) {{
+    return view->get_view().extent(dim);
+}}
+
+const {cpp_type}* data_{host_extension}(const ViewHolder_{host_extension}* view) {{
+    return view->get_view().data();
+}}
+
+struct ViewHolder_{device_extension} {{
+    {kokkos_device_view_ty_str} view; 
+
+    ViewHolder_{device_extension}({kokkos_device_view_ty_str} view) : view(view) {{}}
+
+    {kokkos_device_view_ty_str} get_view() const {{
+        return view;
+    }}
+
+}};
+
+ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
+    {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\", {create_view_dims_args});
+    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {create_view_dims_args});
+    Kokkos::deep_copy(device_view, rust_view);
+    return new ViewHolder_{device_extension}(device_view);
+}}
+
+size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int dim) {{
+    return view->get_view().extent(dim);
+}}
+
+const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* view) {{
+    return view->get_view().data();
+}}
+
+>>>>>>> main
 {deep_copy_cpp_config_string}
 
 ViewHolder_{host_extension}* create_mirror_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
