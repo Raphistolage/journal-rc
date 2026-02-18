@@ -8,7 +8,7 @@ use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;
 
-// Core structure giving acces to the different parts of deep_copy's implementation generator.
+// Core structure giving acces to the different parts of the view's implementation generator through it's methods in it's implementation.
 pub struct ViewGenConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_methods: Vec<HostMethods<'a>>,
@@ -31,9 +31,7 @@ impl<'a> ViewGenConfig<'a> {
             device_methods,
         }
     }
-}
 
-impl<'a> ViewGenConfig<'a> {
     pub fn get_decls_config(&self) -> impl ToTokens {
         ViewDeclsConfig {
             host_methods_decls_config: MethodsHostDeclsConfig {
@@ -70,32 +68,8 @@ impl<'a> ViewGenConfig<'a> {
     }
 }
 
-// Sub-config of the view's config structure, handling the generation of the declarations of the functions called by the view's methods, inside the generated Cxx bridge, with a strongly typed identifier..
-pub struct MethodsHostDeclsConfig<'a> {
-    host_methods: &'a Vec<HostMethods<'a>>,
-}
-
-impl<'a> ToTokens for MethodsHostDeclsConfig<'a> {
-    fn to_tokens(&self, tokens: &mut TokenStream) {
-        for method in self.host_methods {
-            method.decl_to_tokens(tokens);
-        }
-    }
-}
-
-// Sub-config of the view's config structure, handling the generation of the declarations of the functions called by the view's methods, inside the generated Cxx bridge, with a strongly typed identifier..
-pub struct MethodsDeviceDeclsConfig<'a> {
-    device_methods: &'a Vec<DeviceMethods<'a>>,
-}
-
-impl<'a> ToTokens for MethodsDeviceDeclsConfig<'a> {
-    fn to_tokens(&self, tokens: &mut TokenStream) {
-        for method in self.device_methods {
-            method.decl_to_tokens(tokens);
-        }
-    }
-}
-
+// Sub-config of the ViewGenConfig, handling the generation of the declarations of the functions called by the view's methods,
+// inside the generated Cxx bridge, with strongly typed identifiers.
 pub struct ViewDeclsConfig<'a> {
     host_methods_decls_config: MethodsHostDeclsConfig<'a>,
     device_methods_decls_config: MethodsDeviceDeclsConfig<'a>,
@@ -116,32 +90,33 @@ impl<'a> ToTokens for ViewDeclsConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
-pub struct MethodsHostRustImplConfig<'a> {
+// Sub-sub-config of the ViewGenConfig, handling the generation of the declarations of the functions called by the HOST-view's methods,
+pub struct MethodsHostDeclsConfig<'a> {
     host_methods: &'a Vec<HostMethods<'a>>,
 }
 
-impl<'a> ToTokens for MethodsHostRustImplConfig<'a> {
+impl<'a> ToTokens for MethodsHostDeclsConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         for method in self.host_methods {
-            method.impl_to_tokens(tokens);
+            method.decl_to_tokens(tokens);
         }
     }
 }
 
-// Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
-pub struct MethodsDeviceRustImplConfig<'a> {
+// Sub-sub-config of the ViewGenConfig, handling the generation of the declarations of the functions called by the DEVICE-view's methods,
+pub struct MethodsDeviceDeclsConfig<'a> {
     device_methods: &'a Vec<DeviceMethods<'a>>,
 }
 
-impl<'a> ToTokens for MethodsDeviceRustImplConfig<'a> {
+impl<'a> ToTokens for MethodsDeviceDeclsConfig<'a> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         for method in self.device_methods {
-            method.impl_to_tokens(tokens);
+            method.decl_to_tokens(tokens);
         }
     }
 }
 
+// Sub-config of the ViewGenConfig, handling the generation of the whole Rust implementation of the user-accessible View<T,D,L,M> structure.
 pub struct ViewImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_methods_impl_config: MethodsHostRustImplConfig<'a>,
@@ -229,35 +204,33 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
     }
 }
 
-struct MethodsHostCPPConfig<'a> {
+// Sub-sub-config of ViewGenConfig, handling the generation of the Rust implementations of the methods for the user-accessible View<T,D,L,HostSpace> structure.
+pub struct MethodsHostRustImplConfig<'a> {
     host_methods: &'a Vec<HostMethods<'a>>,
 }
 
-#[allow(clippy::to_string_trait_impl)]
-impl<'a> ToString for MethodsHostCPPConfig<'a> {
-    fn to_string(&self) -> String {
-        let mut res_string = String::new();
+impl<'a> ToTokens for MethodsHostRustImplConfig<'a> {
+    fn to_tokens(&self, tokens: &mut TokenStream) {
         for method in self.host_methods {
-            res_string.push_str(method.cpp_impl_to_string().as_str());
+            method.impl_to_tokens(tokens);
         }
-        return res_string;
     }
 }
 
-struct MethodsDeviceCPPConfig<'a> {
+// Sub-sub-config of ViewGenConfig, handling the generation of the Rust implementations of the methods for the user-accessible View<T,D,L,DeviceSpace> structure.
+pub struct MethodsDeviceRustImplConfig<'a> {
     device_methods: &'a Vec<DeviceMethods<'a>>,
 }
 
-impl<'a> ToString for MethodsDeviceCPPConfig<'a> {
-    fn to_string(&self) -> String {
-        let mut res_string = String::new();
+impl<'a> ToTokens for MethodsDeviceRustImplConfig<'a> {
+    fn to_tokens(&self, tokens: &mut TokenStream) {
         for method in self.device_methods {
-            res_string.push_str(method.cpp_impl_to_string().as_str());
+            method.impl_to_tokens(tokens);
         }
-        return res_string;
     }
 }
 
+// Sub-config of ViewGenConfig, handling the generation of the C++ implementations of the structures, functions and methods used by the user-accessible View<T,D,L,M>.
 pub struct ViewCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_cpp_config: MethodsHostCPPConfig<'a>,
@@ -333,5 +306,36 @@ ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> 
 {device_methods_cpp_impl}
 "
         )
+    }
+}
+
+// Sub-sub-config of ViewGenConfig, handling the generation of the Rust HOST-view's methods associated C++ functions.
+struct MethodsHostCPPConfig<'a> {
+    host_methods: &'a Vec<HostMethods<'a>>,
+}
+
+#[allow(clippy::to_string_trait_impl)]
+impl<'a> ToString for MethodsHostCPPConfig<'a> {
+    fn to_string(&self) -> String {
+        let mut res_string = String::new();
+        for method in self.host_methods {
+            res_string.push_str(method.cpp_impl_to_string().as_str());
+        }
+        return res_string;
+    }
+}
+
+// Sub-sub-config of ViewGenConfig, handling the generation of the Rust DEVICE-view's methods associated C++ functions.
+struct MethodsDeviceCPPConfig<'a> {
+    device_methods: &'a Vec<DeviceMethods<'a>>,
+}
+
+impl<'a> ToString for MethodsDeviceCPPConfig<'a> {
+    fn to_string(&self) -> String {
+        let mut res_string = String::new();
+        for method in self.device_methods {
+            res_string.push_str(method.cpp_impl_to_string().as_str());
+        }
+        return res_string;
     }
 }
