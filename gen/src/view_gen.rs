@@ -45,7 +45,7 @@ impl<'a> ViewGenConfig<'a> {
 
     pub fn get_impl_config(&self) -> impl ToTokens {
         ViewImplConfig {
-            config: &self.config,
+            config: self.config,
             host_methods_impl_config: MethodsHostRustImplConfig {
                 host_methods: &self.host_methods,
             },
@@ -321,7 +321,7 @@ impl<'a> ToString for MethodsHostCPPConfig<'a> {
         for method in self.host_methods {
             res_string.push_str(method.cpp_impl_to_string().as_str());
         }
-        return res_string;
+        res_string
     }
 }
 
@@ -330,12 +330,13 @@ struct MethodsDeviceCPPConfig<'a> {
     device_methods: &'a Vec<DeviceMethods<'a>>,
 }
 
+#[allow(clippy::to_string_trait_impl)]
 impl<'a> ToString for MethodsDeviceCPPConfig<'a> {
     fn to_string(&self) -> String {
         let mut res_string = String::new();
         for method in self.device_methods {
             res_string.push_str(method.cpp_impl_to_string().as_str());
         }
-        return res_string;
+        res_string
     }
 }
