@@ -3,6 +3,7 @@ use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
 
+// Core struct for the .data() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct DataHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -13,6 +14,25 @@ impl<'a> DataHostMethod<'a> {
     }
 }
 
+impl<'a> MethodBridgeGenerator for DataHostMethod<'a> {
+    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
+        DataHostMethodRustImplConfig {
+            config: self.config,
+        }
+    }
+    fn get_method_decl_config(&self) -> impl quote::ToTokens {
+        DataHostMethodDeclConfig {
+            config: self.config,
+        }
+    }
+    fn get_cpp_config(&self) -> impl ToString {
+        DataHostMethodCPPConfig {
+            config: self.config,
+        }
+    }
+}
+
+// Sub-config of the DataHostMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
 struct DataHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -35,6 +55,7 @@ impl<'a> ToTokens for DataHostMethodRustImplConfig<'a> {
     }
 }
 
+// Sub-config of the DataHostMethod struct, handling the generation of it's function declaration in the Cxx bridge.
 struct DataHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -52,6 +73,7 @@ impl<'a> ToTokens for DataHostMethodDeclConfig<'a> {
     }
 }
 
+// Sub-config of the DataHostMethod struct, handling the generation of it's C++ implementation.
 struct DataHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -71,24 +93,7 @@ const {cpp_type}* data_{host_extension}(const ViewHolder_{host_extension}* view)
     }
 }
 
-impl<'a> MethodBridgeGenerator for DataHostMethod<'a> {
-    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
-        DataHostMethodRustImplConfig {
-            config: self.config,
-        }
-    }
-    fn get_method_decl_config(&self) -> impl quote::ToTokens {
-        DataHostMethodDeclConfig {
-            config: self.config,
-        }
-    }
-    fn get_cpp_config(&self) -> impl ToString {
-        DataHostMethodCPPConfig {
-            config: self.config,
-        }
-    }
-}
-
+// Core struct for the .data() method's implementation for the DEVICE view, to be used in view_gen.rs
 pub struct DataDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -99,6 +104,25 @@ impl<'a> DataDeviceMethod<'a> {
     }
 }
 
+impl<'a> MethodBridgeGenerator for DataDeviceMethod<'a> {
+    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
+        DataDeviceMethodRustImplConfig {
+            config: self.config,
+        }
+    }
+    fn get_method_decl_config(&self) -> impl quote::ToTokens {
+        DataDeviceMethodDeclConfig {
+            config: self.config,
+        }
+    }
+    fn get_cpp_config(&self) -> impl ToString {
+        DataDeviceMethodCPPConfig {
+            config: self.config,
+        }
+    }
+}
+
+// Sub-config of the DataDeviceMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
 struct DataDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -121,6 +145,7 @@ impl<'a> ToTokens for DataDeviceMethodRustImplConfig<'a> {
     }
 }
 
+// Sub-config of the DataDeviceMethod struct, handling the generation of it's function declaration in the Cxx bridge.
 struct DataDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -138,6 +163,7 @@ impl<'a> ToTokens for DataDeviceMethodDeclConfig<'a> {
     }
 }
 
+// Sub-config of the DataDeviceMethod struct, handling the generation of it's C++ implementation.
 struct DataDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -154,23 +180,5 @@ const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* v
 }}
         "
         )
-    }
-}
-
-impl<'a> MethodBridgeGenerator for DataDeviceMethod<'a> {
-    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
-        DataDeviceMethodRustImplConfig {
-            config: self.config,
-        }
-    }
-    fn get_method_decl_config(&self) -> impl quote::ToTokens {
-        DataDeviceMethodDeclConfig {
-            config: self.config,
-        }
-    }
-    fn get_cpp_config(&self) -> impl ToString {
-        DataDeviceMethodCPPConfig {
-            config: self.config,
-        }
     }
 }

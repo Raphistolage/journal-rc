@@ -3,6 +3,7 @@ use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
 
+// Core struct for the .extent() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct ExtentHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -13,6 +14,25 @@ impl<'a> ExtentHostMethod<'a> {
     }
 }
 
+impl<'a> MethodBridgeGenerator for ExtentHostMethod<'a> {
+    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
+        ExtentHostMethodRustImplConfig {
+            config: self.config,
+        }
+    }
+    fn get_method_decl_config(&self) -> impl quote::ToTokens {
+        ExtentHostMethodDeclConfig {
+            config: self.config,
+        }
+    }
+    fn get_cpp_config(&self) -> impl ToString {
+        ExtentHostMethodCPPConfig {
+            config: self.config,
+        }
+    }
+}
+
+// Sub-config of the ExtentHostMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
 struct ExtentHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -39,6 +59,7 @@ impl<'a> ToTokens for ExtentHostMethodRustImplConfig<'a> {
     }
 }
 
+// Sub-config of the ExtentHostMethod struct, handling the generation of it's function declaration in the Cxx bridge.
 pub struct ExtentHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -55,6 +76,7 @@ impl<'a> ToTokens for ExtentHostMethodDeclConfig<'a> {
     }
 }
 
+// Sub-config of the ExtentHostMethod struct, handling the generation of it's C++ implementation.
 struct ExtentHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -71,24 +93,7 @@ size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim)
     }
 }
 
-impl<'a> MethodBridgeGenerator for ExtentHostMethod<'a> {
-    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
-        ExtentHostMethodRustImplConfig {
-            config: self.config,
-        }
-    }
-    fn get_method_decl_config(&self) -> impl quote::ToTokens {
-        ExtentHostMethodDeclConfig {
-            config: self.config,
-        }
-    }
-    fn get_cpp_config(&self) -> impl ToString {
-        ExtentHostMethodCPPConfig {
-            config: self.config,
-        }
-    }
-}
-
+// Core struct for the .extent() method's implementation for the DEVICE view, to be used in view_gen.rs
 pub struct ExtentDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -99,6 +104,25 @@ impl<'a> ExtentDeviceMethod<'a> {
     }
 }
 
+impl<'a> MethodBridgeGenerator for ExtentDeviceMethod<'a> {
+    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
+        ExtentDeviceMethodRustImplConfig {
+            config: self.config,
+        }
+    }
+    fn get_method_decl_config(&self) -> impl quote::ToTokens {
+        ExtentDeviceMethodDeclConfig {
+            config: self.config,
+        }
+    }
+    fn get_cpp_config(&self) -> impl ToString {
+        ExtentDeviceMethodCPPConfig {
+            config: self.config,
+        }
+    }
+}
+
+// Sub-config of the ExtentDeviceMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
 struct ExtentDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -125,6 +149,7 @@ impl<'a> ToTokens for ExtentDeviceMethodRustImplConfig<'a> {
     }
 }
 
+// Sub-config of the ExtentDeviceMethod struct, handling the generation of it's function declaration in the Cxx bridge.
 struct ExtentDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -141,6 +166,7 @@ impl<'a> ToTokens for ExtentDeviceMethodDeclConfig<'a> {
     }
 }
 
+// Sub-config of the ExtentDeviceMethod struct, handling the generation of it's C++ implementation.
 struct ExtentDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -154,23 +180,5 @@ size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int 
     return view->get_view().extent(dim);
 }}
             ")
-    }
-}
-
-impl<'a> MethodBridgeGenerator for ExtentDeviceMethod<'a> {
-    fn get_method_rust_impl_config(&self) -> impl quote::ToTokens {
-        ExtentDeviceMethodRustImplConfig {
-            config: self.config,
-        }
-    }
-    fn get_method_decl_config(&self) -> impl quote::ToTokens {
-        ExtentDeviceMethodDeclConfig {
-            config: self.config,
-        }
-    }
-    fn get_cpp_config(&self) -> impl ToString {
-        ExtentDeviceMethodCPPConfig {
-            config: self.config,
-        }
     }
 }
