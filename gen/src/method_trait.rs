@@ -2,6 +2,7 @@ use proc_macro2::{Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, quote};
 
 use crate::{
+    method_create_view::{FromShapeDeviceMethod, FromShapeHostMethod},
     method_data::{DataDeviceMethod, DataHostMethod},
     method_extent::{ExtentDeviceMethod, ExtentHostMethod},
     method_get_view::{GetViewDeviceMethod, GetViewHostMethod},
@@ -22,6 +23,7 @@ pub enum HostMethods<'a> {
     Extent(ExtentHostMethod<'a>),
     Data(DataHostMethod<'a>),
     GetView(GetViewHostMethod<'a>),
+    FromShape(FromShapeHostMethod<'a>),
 }
 
 impl<'a> HostMethods<'a> {
@@ -40,6 +42,10 @@ impl<'a> HostMethods<'a> {
                 let stream = m.get_method_decl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::FromShape(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -58,6 +64,10 @@ impl<'a> HostMethods<'a> {
                 let stream = m.get_method_rust_impl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::FromShape(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -67,6 +77,7 @@ impl<'a> HostMethods<'a> {
             Self::Extent(m) => m.get_cpp_config().to_string(),
             Self::Data(m) => m.get_cpp_config().to_string(),
             Self::GetView(m) => m.get_cpp_config().to_string(),
+            Self::FromShape(m) => m.get_cpp_config().to_string(),
         }
     }
 }
@@ -76,6 +87,7 @@ pub enum DeviceMethods<'a> {
     Extent(ExtentDeviceMethod<'a>),
     Data(DataDeviceMethod<'a>),
     GetView(GetViewDeviceMethod<'a>),
+    FromShape(FromShapeDeviceMethod<'a>),
 }
 
 impl<'a> DeviceMethods<'a> {
@@ -94,6 +106,10 @@ impl<'a> DeviceMethods<'a> {
                 let stream = m.get_method_decl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::FromShape(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -112,6 +128,10 @@ impl<'a> DeviceMethods<'a> {
                 let stream = m.get_method_rust_impl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::FromShape(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -121,6 +141,7 @@ impl<'a> DeviceMethods<'a> {
             Self::Extent(m) => m.get_cpp_config().to_string(),
             Self::Data(m) => m.get_cpp_config().to_string(),
             Self::GetView(m) => m.get_cpp_config().to_string(),
+            Self::FromShape(m) => m.get_cpp_config().to_string(),
         }
     }
 }
