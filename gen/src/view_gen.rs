@@ -257,8 +257,7 @@ struct ViewHolder_{device_extension} {{
 
 }};
 
-{device_methods_cpp_impl}
-"
+{device_methods_cpp_impl}"
         )
     }
 }
@@ -292,5 +291,235 @@ impl<'a> ToString for MethodsDeviceCPPConfig<'a> {
             res_string.push_str(method.cpp_impl_to_string().as_str());
         }
         res_string
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parser::{Dimension, Layout, ViewDataType};
+
+    #[test]
+    fn decls_config_test() {
+        let config =
+            ConfigTypeDimLayout::new(ViewDataType::F64, Dimension::Dim2, Layout::LayoutRight);
+        let view_config = ViewGenConfig::new(&config);
+        let decls_config = view_config.get_decls_config();
+        let output = quote! { #decls_config }.to_string();
+        assert_eq!(
+            output,
+            quote! {
+                #[allow(dead_code)]
+                unsafe fn extent_f64_Dim2_LayoutRight_HostSpace(
+                    view: *const ViewHolder_f64_Dim2_LayoutRight_HostSpace,
+                    dim: i32
+                ) -> usize;
+                #[allow(dead_code)]
+                unsafe fn data_f64_Dim2_LayoutRight_HostSpace(
+                    view: *const ViewHolder_f64_Dim2_LayoutRight_HostSpace
+                ) -> *const f64;
+                #[allow(dead_code)]
+                unsafe fn create_view_f64_Dim2_LayoutRight_HostSpace(
+                    dimensions: Vec<usize>,
+                    s: &[f64]
+                ) -> *mut ViewHolder_f64_Dim2_LayoutRight_HostSpace;
+                #[allow(dead_code)]
+                unsafe fn extent_f64_Dim2_LayoutRight_DeviceSpace(
+                    view: *const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace,
+                    dim: i32
+                ) -> usize;
+                #[allow(dead_code)]
+                unsafe fn data_f64_Dim2_LayoutRight_DeviceSpace(
+                    view: *const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace
+                ) -> *const f64;
+                #[allow(dead_code)]
+                unsafe fn create_view_f64_Dim2_LayoutRight_DeviceSpace(
+                    dimensions: Vec<usize>,
+                    s: &[f64]
+                ) -> *mut ViewHolder_f64_Dim2_LayoutRight_DeviceSpace;
+            }
+            .to_string()
+        );
+    }
+
+    #[test]
+    fn impl_config_test() {
+        let config =
+            ConfigTypeDimLayout::new(ViewDataType::F64, Dimension::Dim2, Layout::LayoutRight);
+        let view_config = ViewGenConfig::new(&config);
+        let impl_config = view_config.get_impl_config();
+        let output = quote! { #impl_config }.to_string();
+        assert_eq!(
+            output,
+            quote! {
+                impl View<f64, Dim2, LayoutRight, HostSpace> {
+                    #[allow(dead_code)]
+                    pub fn extent(&self, dim: u8) -> Result<usize, &str> {
+                        if dim < Dim2::NDIM {
+                            match self.view_holder {
+                                ViewHolder::F64Dim2LayoutRightHostSpace(v) => Ok(unsafe {extent_f64_Dim2_LayoutRight_HostSpace(v as *const _, dim as i32)}),
+                                    _ => unreachable!(),
+                            }
+                        } else {
+                            Err("Extent dimension out of range.")
+                        }
+                    }
+                    #[allow(dead_code)]
+                    pub fn data(&self) -> *const f64 {
+                        match self.view_holder {
+                            ViewHolder::F64Dim2LayoutRightHostSpace(v) => unsafe {
+                                data_f64_Dim2_LayoutRight_HostSpace(v as *const _)
+                            },
+                            _ => unreachable!(),
+                        }
+                    }
+                    #[allow(dead_code)]
+                    pub fn get_view(&self) -> *const ViewHolder_f64_Dim2_LayoutRight_HostSpace {
+                        match self.view_holder {
+                            ViewHolder::F64Dim2LayoutRightHostSpace(v) => v as *const _,
+                            _ => unreachable!(),
+                        }
+                    }
+                    #[allow(dead_code)]
+                    pub fn from_shape<U: Into<Dim2>>(shape: U, data: &[f64]) -> Self {
+                        let dims: Dim2 = shape.into();
+                        Self {
+                            view_holder: ViewHolder::F64Dim2LayoutRightHostSpace(unsafe {
+                                create_view_f64_Dim2_LayoutRight_HostSpace(dims.into(), data)
+                            }),
+                            _marker: PhantomData,
+                        }
+                    }
+                }
+                #[allow(unused_parens)]
+                impl Index<(usize, usize)> for View<f64, Dim2, LayoutRight, HostSpace> {
+                    type Output = f64;
+                    fn index(&self, (i0, i1): (usize, usize)) -> &Self::Output {
+                        match self.view_holder {
+                            ViewHolder::F64Dim2LayoutRightHostSpace(v) => unsafe {
+                                get_at_f64_Dim2_LayoutRight_HostSpace(v as *const _, i0, i1)
+                            },
+                            _ => unreachable!(),
+                        }
+                    }
+                }
+                impl View<f64, Dim2, LayoutRight, DeviceSpace> {
+                    #[allow(dead_code)]
+                    pub fn extent(&self, dim: u8) -> Result<usize, &str> {
+                        if dim < Dim2::NDIM {
+                            match self.view_holder {
+                                ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => Ok(unsafe {
+                                    extent_f64_Dim2_LayoutRight_DeviceSpace(v as *const _, dim as i32)
+                                }),
+                                _ => unreachable!(),
+                            }
+                        } else {
+                            Err("Extent dimension out of range.")
+                        }
+                    }
+                    #[allow(dead_code)]
+                    pub fn data(&self) -> *const f64 {
+                        match self.view_holder {
+                            ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => unsafe {
+                                data_f64_Dim2_LayoutRight_DeviceSpace(v as *const _)
+                            },
+                            _ => unreachable!(),
+                        }
+                    }
+                    #[allow(dead_code)]
+                    pub fn get_view(&self) -> *const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace {
+                        match self.view_holder {
+                            ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => v as *const _,
+                            _ => unreachable!(),
+                        }
+                    }
+                    #[allow(dead_code)]
+                    pub fn from_shape<U: Into<Dim2>>(shape: U, data: &[f64]) -> Self {
+                        let dims: Dim2 = shape.into();
+                        Self {
+                            view_holder: ViewHolder::F64Dim2LayoutRightDeviceSpace(unsafe {
+                                create_view_f64_Dim2_LayoutRight_DeviceSpace(dims.into(), data)
+                            }),
+                            _marker: PhantomData,
+                        }
+                    }
+                }
+            }.to_string()
+        );
+    }
+
+    #[test]
+    fn cpp_config_test() {
+        let config =
+            ConfigTypeDimLayout::new(ViewDataType::F64, Dimension::Dim2, Layout::LayoutRight);
+        let view_config = ViewGenConfig::new(&config);
+        let cpp = view_config.get_cpp_impl_config().to_string();
+        assert_eq!(
+            cpp,
+"
+struct ViewHolder_f64_Dim2_LayoutRight_HostSpace {
+    Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::HostSpace> view; 
+
+    ViewHolder_f64_Dim2_LayoutRight_HostSpace(Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::HostSpace> view) : view(view) {}
+
+    Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::HostSpace> get_view() const {
+        return view;
+    }
+
+    const double& at (size_t i0,size_t i1) const {
+        return view(i0,i1);
+    }
+
+};
+
+const double& get_at_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_LayoutRight_HostSpace* view, size_t i0,size_t i1) {
+    return view->at(i0,i1);
+}
+
+
+size_t extent_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_LayoutRight_HostSpace* view, int dim) {
+    return view->get_view().extent(dim);
+}
+
+const double* data_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_LayoutRight_HostSpace* view) {
+    return view->get_view().data();
+}
+
+ViewHolder_f64_Dim2_LayoutRight_HostSpace* create_view_f64_Dim2_LayoutRight_HostSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+    Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::HostSpace> host_view(\"krokkos_view_f64_Dim2_LayoutRight_HostSpace\", dimensions[0],dimensions[1]);
+    Kokkos::View<const double**, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data(), dimensions[0],dimensions[1]);
+    Kokkos::deep_copy(host_view, rust_view);
+    return new ViewHolder_f64_Dim2_LayoutRight_HostSpace(host_view);
+}
+
+
+struct ViewHolder_f64_Dim2_LayoutRight_DeviceSpace {
+    Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> view; 
+
+    ViewHolder_f64_Dim2_LayoutRight_DeviceSpace(Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> view) : view(view) {}
+
+    Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> get_view() const {
+        return view;
+    }
+
+};
+
+
+size_t extent_f64_Dim2_LayoutRight_DeviceSpace(const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* view, int dim) {
+    return view->get_view().extent(dim);
+}
+
+const double* data_f64_Dim2_LayoutRight_DeviceSpace(const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* view) {
+    return view->get_view().data();
+}
+
+ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* create_view_f64_Dim2_LayoutRight_DeviceSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+    Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> device_view(\"krokkos_view_f64_Dim2_LayoutRight_DeviceSpace\", dimensions[0],dimensions[1]);
+    Kokkos::View<const double**, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data(), dimensions[0],dimensions[1]);
+    Kokkos::deep_copy(device_view, rust_view);
+    return new ViewHolder_f64_Dim2_LayoutRight_DeviceSpace(device_view);
+}
+"
+        );
     }
 }
