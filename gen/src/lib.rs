@@ -1,6 +1,7 @@
 mod config;
 mod deep_copy_gen;
 mod function_trait;
+mod method_create_view;
 mod method_data;
 mod method_extent;
 mod method_get_view;
