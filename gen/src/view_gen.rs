@@ -241,7 +241,7 @@ struct ViewHolder_{host_extension} {{
 
 }};
 
-const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view{conditional_comma} {view_indexes_args}) {{
+const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view{conditional_comma}{view_indexes_args}) {{
     return view->at({view_indexes});
 }}
 

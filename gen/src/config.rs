@@ -163,7 +163,7 @@ impl ConfigTypeDimLayout {
     // Returns a comma if the dimension of the view is greater than 0. This prevents the C++ code generation to have a trailing comma in the arguments passed to functions with dimension linked arguments.
     pub fn get_conditional_comma(&self) -> String {
         if self.get_dim_u8() > 0 {
-            String::from(",")
+            String::from(", ")
         } else {
             String::default()
         }

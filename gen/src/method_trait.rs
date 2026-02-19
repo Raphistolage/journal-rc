@@ -365,6 +365,24 @@ ViewHolder_f64_Dim2_LayoutRight_HostSpace* create_view_f64_Dim2_LayoutRight_Host
     }
 
     #[test]
+    fn host_cpp_impl_from_shape_dim0_test() {
+        let config =
+            ConfigTypeDimLayout::new(ViewDataType::F64, Dimension::Dim0, Layout::LayoutRight);
+        let m = HostMethods::FromShape(FromShapeHostMethod::new(&config));
+        let cpp = m.cpp_impl_to_string();
+
+        assert_eq!(cpp,
+"
+ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_HostSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+    Kokkos::View<double, Kokkos::LayoutRight, Kokkos::HostSpace> host_view(\"krokkos_view_f64_Dim0_LayoutRight_HostSpace\");
+    Kokkos::View<const double, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data());
+    Kokkos::deep_copy(host_view, rust_view);
+    return new ViewHolder_f64_Dim0_LayoutRight_HostSpace(host_view);
+}
+"
+        )
+    }
+    #[test]
     fn device_decl_to_tokens_extent_test() {
         let config =
             ConfigTypeDimLayout::new(ViewDataType::F64, Dimension::Dim2, Layout::LayoutRight);
@@ -571,6 +589,25 @@ ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* create_view_f64_Dim2_LayoutRight_De
     Kokkos::View<const double**, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data(), dimensions[0],dimensions[1]);
     Kokkos::deep_copy(device_view, rust_view);
     return new ViewHolder_f64_Dim2_LayoutRight_DeviceSpace(device_view);
+}
+"
+        )
+    }
+
+    #[test]
+    fn device_cpp_impl_from_shape_dim0_test() {
+        let config =
+            ConfigTypeDimLayout::new(ViewDataType::F64, Dimension::Dim0, Layout::LayoutRight);
+        let m = DeviceMethods::FromShape(FromShapeDeviceMethod::new(&config));
+        let cpp = m.cpp_impl_to_string();
+
+        assert_eq!(cpp,
+"
+ViewHolder_f64_Dim0_LayoutRight_DeviceSpace* create_view_f64_Dim0_LayoutRight_DeviceSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+    Kokkos::View<double, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> device_view(\"krokkos_view_f64_Dim0_LayoutRight_DeviceSpace\");
+    Kokkos::View<const double, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data());
+    Kokkos::deep_copy(device_view, rust_view);
+    return new ViewHolder_f64_Dim0_LayoutRight_DeviceSpace(device_view);
 }
 "
         )
