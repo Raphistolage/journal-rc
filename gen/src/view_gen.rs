@@ -1,5 +1,6 @@
 use crate::{
     config::ConfigTypeDimLayout,
+    method_create_view::{FromShapeDeviceMethod, FromShapeHostMethod},
     method_data::{DataDeviceMethod, DataHostMethod},
     method_extent::{ExtentDeviceMethod, ExtentHostMethod},
     method_get_view::{GetViewDeviceMethod, GetViewHostMethod},
@@ -22,11 +23,13 @@ impl<'a> ViewGenConfig<'a> {
             HostMethods::Extent(ExtentHostMethod::new(config)),
             HostMethods::Data(DataHostMethod::new(config)),
             HostMethods::GetView(GetViewHostMethod::new(config)),
+            HostMethods::FromShape(FromShapeHostMethod::new(config)),
         ];
         let device_methods = vec![
             DeviceMethods::Extent(ExtentDeviceMethod::new(config)),
             DeviceMethods::Data(DataDeviceMethod::new(config)),
             DeviceMethods::GetView(GetViewDeviceMethod::new(config)),
+            DeviceMethods::FromShape(FromShapeDeviceMethod::new(config)),
         ];
         ViewGenConfig {
             config,
@@ -132,13 +135,9 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
         let dim_ty: Type = syn::parse_str(&self.config.get_dimension_string()).unwrap();
         let layout: Type = syn::parse_str(&self.config.get_layout()).unwrap();
         let host_view_holder_extension_ident = &self.config.get_host_view_holder_ext_ident();
-        let device_view_holder_extension_ident = &self.config.get_device_view_holder_ext_ident();
 
         let host_extension = &self.config.get_host_extension();
-        let device_extension = &self.config.get_device_extension();
 
-        let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
-        let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
         let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
         let fn_get_at_args = &self.config.get_args_idents();
         let index_args = &self.config.get_args_types();
@@ -146,47 +145,32 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
         let host_methods_implem = &self.host_methods_impl_config;
         let device_methods_implem = &self.device_methods_impl_config;
 
-        tokens.append(Group::new(Delimiter::None, quote! {
-            impl View<#data_type, #dim_ty, #layout, HostSpace> {
-                #[allow(dead_code)]
-                pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#data_type]) -> Self {
-                    let dims: #dim_ty = shape.into();
-                    Self{
-                        view_holder: ViewHolder::#host_view_holder_extension_ident(unsafe {#fn_create_host_ident(dims.into(), data)}),
-                        _marker: PhantomData,
+        tokens.append(Group::new(
+            Delimiter::None,
+            quote! {
+                impl View<#data_type, #dim_ty, #layout, HostSpace> {
+                    #host_methods_implem
+                }
+
+                #[allow(unused_parens)]
+                impl Index<(#(#index_args),*)> for View<#data_type, #dim_ty, #layout, HostSpace> {
+                    type Output = #data_type;
+
+                    fn index(&self, (#(#fn_get_at_args),*): (#(#index_args),*)) -> &Self::Output {
+                        match self.view_holder {
+                            ViewHolder::#host_view_holder_extension_ident(v) => unsafe {
+                                #fn_get_at_ident(v as *const _, #(#fn_get_at_args),*)
+                            },
+                            _ => unreachable!(),
+                        }
                     }
                 }
 
-                #host_methods_implem
-            }
-
-            #[allow(unused_parens)]
-            impl Index<(#(#index_args),*)> for View<#data_type, #dim_ty, #layout, HostSpace> {
-                type Output = #data_type;
-
-                fn index(&self, (#(#fn_get_at_args),*): (#(#index_args),*)) -> &Self::Output {
-                    match self.view_holder {
-                        ViewHolder::#host_view_holder_extension_ident(v) => unsafe {
-                            #fn_get_at_ident(v as *const _, #(#fn_get_at_args),*)
-                        },
-                        _ => unreachable!(),
-                    }
+                impl View<#data_type, #dim_ty, #layout, DeviceSpace> {
+                    #device_methods_implem
                 }
-            }
-
-            impl View<#data_type, #dim_ty, #layout, DeviceSpace> {
-                #[allow(dead_code)]
-                pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#data_type]) -> Self {
-                    let dims: #dim_ty = shape.into();
-                    Self{
-                        view_holder: ViewHolder::#device_view_holder_extension_ident(unsafe {#fn_create_device_ident(dims.into(), data)}),
-                        _marker: PhantomData,
-                    }
-                }
-
-                #device_methods_implem
-            }
-        }));
+            },
+        ));
     }
 }
 
@@ -232,11 +216,9 @@ impl<'a> ToString for ViewCPPConfig<'a> {
         let cpp_type = &self.config.get_cpp_type();
         let view_indexes_args = &self.config.get_view_indexes_args();
         let view_indexes = &self.config.get_view_indexes();
-        let dimensions_args = &self.config.get_dimensions_args();
 
         let kokkos_host_view_ty_str = &self.config.get_kokkos_host_view_ty_str();
         let kokkos_device_view_ty_str = &self.config.get_kokkos_device_view_ty_str();
-        let kokkos_view_unmanaged_ty_str = &self.config.get_kokkos_host_view_unmanaged_ty_str();
 
         let host_methods_cpp_impl = &self.host_cpp_config.to_string();
         let device_methods_cpp_impl = &self.device_cpp_config.to_string();
@@ -258,13 +240,6 @@ struct ViewHolder_{host_extension} {{
 
 }};
 
-ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
-    {kokkos_host_view_ty_str} host_view(\"krokkos_view_{host_extension}\", {dimensions_args});
-    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
-    Kokkos::deep_copy(host_view, rust_view);
-    return new ViewHolder_{host_extension}(host_view);
-}}
-
 const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view, {view_indexes_args}) {{
     return view->at({view_indexes});
 }}
@@ -281,13 +256,6 @@ struct ViewHolder_{device_extension} {{
     }}
 
 }};
-
-ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
-    {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\", {dimensions_args});
-    {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
-    Kokkos::deep_copy(device_view, rust_view);
-    return new ViewHolder_{device_extension}(device_view);
-}}
 
 {device_methods_cpp_impl}
 "
