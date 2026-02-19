@@ -4,6 +4,7 @@ use quote::{ToTokens, TokenStreamExt, quote};
 use crate::{
     method_data::{DataDeviceMethod, DataHostMethod},
     method_extent::{ExtentDeviceMethod, ExtentHostMethod},
+    method_get_view::{GetViewDeviceMethod, GetViewHostMethod},
 };
 
 // Trait responsible for the View's methods generation. The three parts are to be used in different quote! and String generation :
@@ -20,6 +21,7 @@ pub trait MethodBridgeGenerator {
 pub enum HostMethods<'a> {
     Extent(ExtentHostMethod<'a>),
     Data(DataHostMethod<'a>),
+    GetView(GetViewHostMethod<'a>),
 }
 
 impl<'a> HostMethods<'a> {
@@ -34,6 +36,10 @@ impl<'a> HostMethods<'a> {
                 let stream = m.get_method_decl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::GetView(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -48,6 +54,10 @@ impl<'a> HostMethods<'a> {
                 let stream = m.get_method_rust_impl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::GetView(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -56,6 +66,7 @@ impl<'a> HostMethods<'a> {
         match self {
             Self::Extent(m) => m.get_cpp_config().to_string(),
             Self::Data(m) => m.get_cpp_config().to_string(),
+            Self::GetView(m) => m.get_cpp_config().to_string(),
         }
     }
 }
@@ -64,6 +75,7 @@ impl<'a> HostMethods<'a> {
 pub enum DeviceMethods<'a> {
     Extent(ExtentDeviceMethod<'a>),
     Data(DataDeviceMethod<'a>),
+    GetView(GetViewDeviceMethod<'a>),
 }
 
 impl<'a> DeviceMethods<'a> {
@@ -78,6 +90,10 @@ impl<'a> DeviceMethods<'a> {
                 let stream = m.get_method_decl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::GetView(m) => {
+                let stream = m.get_method_decl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -92,6 +108,10 @@ impl<'a> DeviceMethods<'a> {
                 let stream = m.get_method_rust_impl_config();
                 tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
             }
+            Self::GetView(m) => {
+                let stream = m.get_method_rust_impl_config();
+                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+            }
         }
     }
 
@@ -100,6 +120,7 @@ impl<'a> DeviceMethods<'a> {
         match self {
             Self::Extent(m) => m.get_cpp_config().to_string(),
             Self::Data(m) => m.get_cpp_config().to_string(),
+            Self::GetView(m) => m.get_cpp_config().to_string(),
         }
     }
 }
