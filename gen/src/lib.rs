@@ -186,8 +186,6 @@ inline void kokkos_finalize() {{
                     let host_extension = format!("{}_{}", raw_extension, host_mem_space_str);
                     let device_extension = format!("{}_{}", raw_extension, device_mem_space_str);
 
-                    let fn_create_host_ident = format_ident!("create_view_{}", host_extension);
-                    let fn_create_device_ident = format_ident!("create_view_{}", device_extension);
                     let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
                     let fn_create_mirror_hth_ident =
                         format_ident!("create_mirror_hth_{}", raw_extension);
@@ -237,10 +235,6 @@ inline void kokkos_finalize() {{
                     let device_view_holder_ident = format_ident!("ViewHolder_{}", device_extension);
 
                     func_decls.push(quote! {
-                        #[allow(dead_code)]
-                        unsafe fn #fn_create_host_ident(dimensions: Vec<usize>,s: &[#ty]) -> *mut #host_view_holder_ident;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#ty]) -> *mut #device_view_holder_ident;
                         #[allow(dead_code)]
                         unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #ty;
                         #view_decls_config
