@@ -174,7 +174,7 @@ impl<'a> ToString for DataDeviceMethodCPPConfig<'a> {
         format!(
             "
 const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* view) {{
-    return view->get_view().dhata();
+    return view->get_view().data();
 }}
 "
         )
