@@ -59,9 +59,7 @@ pub struct GetViewHostMethodDeclConfig {}
 
 impl ToTokens for GetViewHostMethodDeclConfig {
     #[allow(unused_variables)]
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        ()
-    }
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {}
 }
 
 // Sub-config of the GetViewHostMethod struct, handling the generation of it's C++ implementation.
@@ -131,9 +129,7 @@ struct GetViewDeviceMethodDeclConfig {}
 
 impl ToTokens for GetViewDeviceMethodDeclConfig {
     #[allow(unused_variables)]
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        ()
-    }
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {}
 }
 
 // Sub-config of the GetViewDeviceMethod struct, handling the generation of it's C++ implementation.
