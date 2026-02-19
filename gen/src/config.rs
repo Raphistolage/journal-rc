@@ -20,7 +20,7 @@ impl ConfigTypeDimLayout {
         }
     }
 
-    // Returns the data type of the view, in a String
+    // Returns the data type of the view as a Type
     pub fn get_data_type(&self) -> Type {
         syn::parse_str(self.data_type.to_string().as_str()).unwrap()
     }

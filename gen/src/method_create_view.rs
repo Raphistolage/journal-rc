@@ -1,7 +1,7 @@
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
 use quote::{ToTokens, format_ident, quote};
 
-// Core struct for the .create_view() method's implementation for the HOST view, to be used in view_gen.rs
+// Core struct for the .from_shape() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct FromShapeHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -103,7 +103,7 @@ ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dime
     }
 }
 
-// Core struct for the .create_view() method's implementation for the DEVICE view, to be used in view_gen.rs
+// Core struct for the .from_shape() method's implementation for the DEVICE view, to be used in view_gen.rs
 pub struct FromShapeDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }

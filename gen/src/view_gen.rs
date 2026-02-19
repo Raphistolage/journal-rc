@@ -10,7 +10,7 @@ use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;
 
-// Core structure giving acces to the different parts of the view's implementation generator through it's methods in it's implementation.
+// Core structure giving access to the different parts of the view's implementation generator through it's methods in it's implementation.
 pub struct ViewGenConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_methods: Vec<HostMethods<'a>>,

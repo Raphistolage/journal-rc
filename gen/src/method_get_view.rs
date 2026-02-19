@@ -68,7 +68,7 @@ impl ToString for GetViewHostMethodCPPConfig {
     }
 }
 
-// Core struct for the .extent() method's implementation for the DEVICE view, to be used in view_gen.rs
+// Core struct for the .get_view() method's implementation for the DEVICE view, to be used in view_gen.rs
 pub struct GetViewDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
