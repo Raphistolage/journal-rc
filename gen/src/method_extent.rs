@@ -89,7 +89,7 @@ impl<'a> ToString for ExtentHostMethodCPPConfig<'a> {
 size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim) {{
     return view->get_view().extent(dim);
 }}
-            "
+"
         )
     }
 }
@@ -182,7 +182,7 @@ impl<'a> ToString for ExtentDeviceMethodCPPConfig<'a> {
 size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int dim) {{
     return view->get_view().extent(dim);
 }}
-            "
+"
         )
     }
 }

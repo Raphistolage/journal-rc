@@ -88,7 +88,7 @@ impl<'a> ToString for DataHostMethodCPPConfig<'a> {
 const {cpp_type}* data_{host_extension}(const ViewHolder_{host_extension}* view) {{
     return view->get_view().data();
 }}
-        "
+"
         )
     }
 }
@@ -178,7 +178,7 @@ impl<'a> ToString for DataDeviceMethodCPPConfig<'a> {
 const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* view) {{
     return view->get_view().data();
 }}
-        "
+"
         )
     }
 }

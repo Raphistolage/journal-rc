@@ -92,14 +92,14 @@ impl<'a> ToString for FromShapeHostMethodCPPConfig<'a> {
         let kokkos_view_unmanaged_ty_str = &self.config.get_kokkos_host_view_unmanaged_ty_str();
 
         format!(
-            "
+"
 ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
     {kokkos_host_view_ty_str} host_view(\"krokkos_view_{host_extension}\", {dimensions_args});
     {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
     Kokkos::deep_copy(host_view, rust_view);
     return new ViewHolder_{host_extension}(host_view);
 }}
-            "
+"
         )
     }
 }
@@ -193,14 +193,14 @@ impl<'a> ToString for FromShapeDeviceMethodCPPConfig<'a> {
         let dimensions_args = &self.config.get_dimensions_args();
 
         format!(
-            "
+"
 ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
     {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\", {dimensions_args});
     {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
     Kokkos::deep_copy(device_view, rust_view);
     return new ViewHolder_{device_extension}(device_view);
 }}
-            "
+"
         )
     }
 }
