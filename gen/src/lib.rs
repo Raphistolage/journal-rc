@@ -3,6 +3,7 @@ mod deep_copy_gen;
 mod function_trait;
 mod method_data;
 mod method_extent;
+mod method_get_view;
 mod method_trait;
 mod parser;
 mod view_gen;
