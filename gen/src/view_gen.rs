@@ -216,6 +216,7 @@ impl<'a> ToString for ViewCPPConfig<'a> {
         let cpp_type = &self.config.get_cpp_type();
         let view_indexes_args = &self.config.get_view_indexes_args();
         let view_indexes = &self.config.get_view_indexes();
+        let conditional_comma = &self.config.get_conditional_comma();
 
         let kokkos_host_view_ty_str = &self.config.get_kokkos_host_view_ty_str();
         let kokkos_device_view_ty_str = &self.config.get_kokkos_device_view_ty_str();
@@ -240,7 +241,7 @@ struct ViewHolder_{host_extension} {{
 
 }};
 
-const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view, {view_indexes_args}) {{
+const {cpp_type}& get_at_{host_extension}(const ViewHolder_{host_extension}* view{conditional_comma} {view_indexes_args}) {{
     return view->at({view_indexes});
 }}
 

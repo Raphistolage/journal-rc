@@ -160,6 +160,15 @@ impl ConfigTypeDimLayout {
         )
     }
 
+    // Returns a comma if the dimension of the view is greater than 0. This prevents the C++ code generation to have a trailing comma in the arguments passed to functions with dimension linked arguments.
+    pub fn get_conditional_comma(&self) -> String {
+        if self.get_dim_u8() > 0 {
+            String::from(",")
+        } else {
+            String::default()
+        }
+    }
+
     // Returns a String which is a concatenation of 'size_t i{k},', dimension times, representing the indexes over the different dimensions of the view, used as parameters by some functions.
     pub fn get_view_indexes_args(&self) -> String {
         let mut at_view_index_args = (0..self.get_dim_u8())

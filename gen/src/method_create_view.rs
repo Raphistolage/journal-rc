@@ -189,11 +189,12 @@ impl<'a> ToString for FromShapeDeviceMethodCPPConfig<'a> {
         let kokkos_device_view_ty_str = &self.config.get_kokkos_device_view_ty_str();
         let kokkos_view_unmanaged_ty_str = &self.config.get_kokkos_host_view_unmanaged_ty_str();
         let dimensions_args = &self.config.get_dimensions_args();
+        let conditional_comma = &self.config.get_conditional_comma();
 
         format!(
 "
 ViewHolder_{device_extension}* create_view_{device_extension}(rust::Vec<size_t> dimensions, rust::Slice<const {cpp_type}> s) {{
-    {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\", {dimensions_args});
+    {kokkos_device_view_ty_str} device_view(\"krokkos_view_{device_extension}\"{conditional_comma} {dimensions_args});
     {kokkos_view_unmanaged_ty_str} rust_view(s.data(), {dimensions_args});
     Kokkos::deep_copy(device_view, rust_view);
     return new ViewHolder_{device_extension}(device_view);
