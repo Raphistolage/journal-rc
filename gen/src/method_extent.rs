@@ -1,7 +1,5 @@
-use proc_macro2::Group;
-use quote::{ToTokens, TokenStreamExt, format_ident, quote};
-
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
+use quote::{ToTokens, format_ident, quote};
 
 // Core struct for the .extent() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct ExtentHostMethod<'a> {
@@ -43,7 +41,7 @@ impl<'a> ToTokens for ExtentHostMethodRustImplConfig<'a> {
         let dim_ty = format_ident!("{}", &self.config.get_dimension_string());
         let fn_extent_host_ident = format_ident!("extent_{}", &self.config.get_host_extension());
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {
+        tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                 if dim < #dim_ty::NDIM {
@@ -55,7 +53,7 @@ impl<'a> ToTokens for ExtentHostMethodRustImplConfig<'a> {
                     Err("Extent dimension out of range.")
                 }
             }
-        }));
+        });
     }
 }
 
@@ -68,10 +66,10 @@ impl<'a> ToTokens for ExtentHostMethodDeclConfig<'a> {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
         let fn_extent_host_ident = format_ident!("extent_{}", &self.config.get_host_extension());
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote!{
+        tokens.extend(quote!{
             #[allow(dead_code)]
             unsafe fn #fn_extent_host_ident(view: *const #host_view_holder_ident, dim: i32) -> usize;
-        }));
+        });
     }
 }
 
@@ -135,7 +133,7 @@ impl<'a> ToTokens for ExtentDeviceMethodRustImplConfig<'a> {
         let fn_extent_device_ident =
             format_ident!("extent_{}", &self.config.get_device_extension());
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {
+        tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                 if dim < #dim_ty::NDIM {
@@ -147,7 +145,7 @@ impl<'a> ToTokens for ExtentDeviceMethodRustImplConfig<'a> {
                     Err("Extent dimension out of range.")
                 }
             }
-        }));
+        });
     }
 }
 
@@ -161,10 +159,10 @@ impl<'a> ToTokens for ExtentDeviceMethodDeclConfig<'a> {
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
         let fn_extent_device_ident =
             format_ident!("extent_{}", &self.config.get_device_extension());
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote!{
+        tokens.extend(quote!{
             #[allow(dead_code)]
             unsafe fn #fn_extent_device_ident(view: *const #device_view_holder_ident, dim: i32) -> usize;
-        }));
+        });
     }
 }
 

@@ -1,5 +1,5 @@
-use proc_macro2::{Group, TokenStream};
-use quote::{ToTokens, TokenStreamExt, quote};
+use proc_macro2::TokenStream;
+use quote::{ToTokens, quote};
 
 use crate::{
     method_create_view::{FromShapeDeviceMethod, FromShapeHostMethod},
@@ -32,19 +32,19 @@ impl<'a> HostMethods<'a> {
         match self {
             Self::Extent(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::Data(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::GetView(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::FromShape(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
         }
     }
@@ -54,19 +54,19 @@ impl<'a> HostMethods<'a> {
         match self {
             Self::Extent(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::Data(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::GetView(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::FromShape(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
         }
     }
@@ -96,19 +96,19 @@ impl<'a> DeviceMethods<'a> {
         match self {
             Self::Extent(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::Data(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::GetView(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::FromShape(m) => {
                 let stream = m.get_method_decl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
         }
     }
@@ -118,19 +118,19 @@ impl<'a> DeviceMethods<'a> {
         match self {
             Self::Extent(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::Data(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::GetView(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
             Self::FromShape(m) => {
                 let stream = m.get_method_rust_impl_config();
-                tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {#stream}));
+                tokens.extend(quote! {#stream});
             }
         }
     }

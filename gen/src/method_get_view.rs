@@ -1,7 +1,5 @@
-use proc_macro2::Group;
-use quote::{ToTokens, TokenStreamExt, quote};
-
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
+use quote::{ToTokens, quote};
 
 // Core struct for the .get_view() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct GetViewHostMethod<'a> {
@@ -38,18 +36,15 @@ impl<'a> ToTokens for GetViewHostMethodRustImplConfig<'a> {
         let host_view_holder_extension_ident = &self.config.get_host_view_holder_ext_ident();
         let host_view_holder_ident = &self.config.get_host_view_holder_ident();
 
-        tokens.append(Group::new(
-            proc_macro2::Delimiter::None,
-            quote! {
-                #[allow(dead_code)]
-                pub fn get_view(&self) -> *const #host_view_holder_ident {
-                    match self.view_holder {
-                        ViewHolder::#host_view_holder_extension_ident(v) => v as *const _,
-                        _ => unreachable!(),
-                    }
+        tokens.extend(quote! {
+            #[allow(dead_code)]
+            pub fn get_view(&self) -> *const #host_view_holder_ident {
+                match self.view_holder {
+                    ViewHolder::#host_view_holder_extension_ident(v) => v as *const _,
+                    _ => unreachable!(),
                 }
-            },
-        ));
+            }
+        });
     }
 }
 
@@ -108,18 +103,15 @@ impl<'a> ToTokens for GetViewDeviceMethodRustImplConfig<'a> {
         let device_view_holder_ident = &self.config.get_device_view_holder_ident();
         let device_view_holder_extension_ident = &self.config.get_device_view_holder_ext_ident();
 
-        tokens.append(Group::new(
-            proc_macro2::Delimiter::None,
-            quote! {
-                #[allow(dead_code)]
-                pub fn get_view(&self) -> *const #device_view_holder_ident {
-                    match self.view_holder {
-                        ViewHolder::#device_view_holder_extension_ident(v) => v as *const _,
-                        _ => unreachable!(),
-                    }
+        tokens.extend(quote! {
+            #[allow(dead_code)]
+            pub fn get_view(&self) -> *const #device_view_holder_ident {
+                match self.view_holder {
+                    ViewHolder::#device_view_holder_extension_ident(v) => v as *const _,
+                    _ => unreachable!(),
                 }
-            },
-        ));
+            }
+        });
     }
 }
 

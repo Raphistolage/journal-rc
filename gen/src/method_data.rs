@@ -1,7 +1,5 @@
-use proc_macro2::Group;
-use quote::{ToTokens, TokenStreamExt, format_ident, quote};
-
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
+use quote::{ToTokens, format_ident, quote};
 
 // Core struct for the .data() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct DataHostMethod<'a> {
@@ -43,7 +41,7 @@ impl<'a> ToTokens for DataHostMethodRustImplConfig<'a> {
         let data_type = &self.config.get_data_type();
         let fn_data_host_ident = format_ident!("data_{}", &self.config.get_host_extension());
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {
+        tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn data(&self) -> *const #data_type {
                 match self.view_holder {
@@ -51,7 +49,7 @@ impl<'a> ToTokens for DataHostMethodRustImplConfig<'a> {
                     _ => unreachable!(),
                 }
             }
-        }));
+        });
     }
 }
 
@@ -66,10 +64,10 @@ impl<'a> ToTokens for DataHostMethodDeclConfig<'a> {
         let fn_data_host_ident = format_ident!("data_{}", &self.config.get_host_extension());
         let data_type = &self.config.get_data_type();
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote!{
+        tokens.extend(quote!{
             #[allow(dead_code)]
             unsafe fn #fn_data_host_ident(view: *const #host_view_holder_ident) -> *const #data_type;
-        }));
+        });
     }
 }
 
@@ -133,7 +131,7 @@ impl<'a> ToTokens for DataDeviceMethodRustImplConfig<'a> {
         let data_type = &self.config.get_data_type();
         let fn_data_device_ident = format_ident!("data_{}", &self.config.get_device_extension());
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {
+        tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn data(&self) -> *const #data_type {
                 match self.view_holder {
@@ -141,7 +139,7 @@ impl<'a> ToTokens for DataDeviceMethodRustImplConfig<'a> {
                     _ => unreachable!(),
                 }
             }
-        }));
+        });
     }
 }
 
@@ -156,10 +154,10 @@ impl<'a> ToTokens for DataDeviceMethodDeclConfig<'a> {
         let fn_data_device_ident = format_ident!("data_{}", &self.config.get_device_extension());
         let data_type = &self.config.get_data_type();
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote!{
+        tokens.extend(quote!{
             #[allow(dead_code)]
             unsafe fn #fn_data_device_ident(view: *const #device_view_holder_ident) -> *const #data_type;
-        }));
+        });
     }
 }
 
@@ -176,7 +174,7 @@ impl<'a> ToString for DataDeviceMethodCPPConfig<'a> {
         format!(
             "
 const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* view) {{
-    return view->get_view().data();
+    return view->get_view().dhata();
 }}
 "
         )

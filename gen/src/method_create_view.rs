@@ -1,7 +1,5 @@
-use proc_macro2::Group;
-use quote::{ToTokens, TokenStreamExt, format_ident, quote};
-
 use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
+use quote::{ToTokens, format_ident, quote};
 
 // Core struct for the .create_view() method's implementation for the HOST view, to be used in view_gen.rs
 pub struct FromShapeHostMethod<'a> {
@@ -45,7 +43,7 @@ impl<'a> ToTokens for FromShapeHostMethodRustImplConfig<'a> {
         let fn_create_host_ident =
             format_ident!("create_view_{}", &self.config.get_host_extension());
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {
+        tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#data_type]) -> Self {
                 let dims: #dim_ty = shape.into();
@@ -54,7 +52,7 @@ impl<'a> ToTokens for FromShapeHostMethodRustImplConfig<'a> {
                     _marker: PhantomData,
                 }
             }
-        }));
+        });
     }
 }
 
@@ -70,10 +68,10 @@ impl<'a> ToTokens for FromShapeHostMethodDeclConfig<'a> {
             format_ident!("create_view_{}", &self.config.get_host_extension());
         let data_type = &self.config.get_data_type();
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote!{
+        tokens.extend(quote!{
             #[allow(dead_code)]
             unsafe fn #fn_create_host_ident(dimensions: Vec<usize>,s: &[#data_type]) -> *mut #host_view_holder_ident;
-        }));
+        });
     }
 }
 
@@ -146,7 +144,7 @@ impl<'a> ToTokens for FromShapeDeviceMethodRustImplConfig<'a> {
         let fn_create_device_ident =
             format_ident!("create_view_{}", &self.config.get_device_extension());
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote! {
+        tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn from_shape<U: Into<#dim_ty>>(shape: U, data: &[#data_type]) -> Self {
                 let dims: #dim_ty = shape.into();
@@ -155,7 +153,7 @@ impl<'a> ToTokens for FromShapeDeviceMethodRustImplConfig<'a> {
                     _marker: PhantomData,
                 }
             }
-        }));
+        });
     }
 }
 
@@ -171,10 +169,10 @@ impl<'a> ToTokens for FromShapeDeviceMethodDeclConfig<'a> {
             format_ident!("create_view_{}", &self.config.get_device_extension());
         let data_type = &self.config.get_data_type();
 
-        tokens.append(Group::new(proc_macro2::Delimiter::None, quote!{
+        tokens.extend(quote!{
             #[allow(dead_code)]
             unsafe fn #fn_create_device_ident(dimensions: Vec<usize>,s: &[#data_type]) -> *mut #device_view_holder_ident;
-        }));
+        });
     }
 }
 
