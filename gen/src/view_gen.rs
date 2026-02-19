@@ -2,6 +2,7 @@ use crate::{
     config::ConfigTypeDimLayout,
     method_data::{DataDeviceMethod, DataHostMethod},
     method_extent::{ExtentDeviceMethod, ExtentHostMethod},
+    method_get_view::{GetViewDeviceMethod, GetViewHostMethod},
     method_trait::{DeviceMethods, HostMethods},
 };
 use proc_macro2::{Delimiter, Group, TokenStream};
@@ -20,10 +21,12 @@ impl<'a> ViewGenConfig<'a> {
         let host_methods = vec![
             HostMethods::Extent(ExtentHostMethod::new(config)),
             HostMethods::Data(DataHostMethod::new(config)),
+            HostMethods::GetView(GetViewHostMethod::new(config)),
         ];
         let device_methods = vec![
             DeviceMethods::Extent(ExtentDeviceMethod::new(config)),
             DeviceMethods::Data(DataDeviceMethod::new(config)),
+            DeviceMethods::GetView(GetViewDeviceMethod::new(config)),
         ];
         ViewGenConfig {
             config,
@@ -128,8 +131,6 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
         let data_type: Type = self.config.get_data_type();
         let dim_ty: Type = syn::parse_str(&self.config.get_dimension_string()).unwrap();
         let layout: Type = syn::parse_str(&self.config.get_layout()).unwrap();
-        let host_view_holder_ident = &self.config.get_host_view_holder_ident();
-        let device_view_holder_ident = &self.config.get_device_view_holder_ident();
         let host_view_holder_extension_ident = &self.config.get_host_view_holder_ext_ident();
         let device_view_holder_extension_ident = &self.config.get_device_view_holder_ext_ident();
 
@@ -156,13 +157,6 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
                     }
                 }
 
-                #[allow(dead_code)]
-                pub fn get_view(&self) -> *const #host_view_holder_ident {
-                    match self.view_holder {
-                        ViewHolder::#host_view_holder_extension_ident(v) => v as *const _,
-                        _ => unreachable!(),
-                    }
-                }
                 #host_methods_implem
             }
 
@@ -187,14 +181,6 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
                     Self{
                         view_holder: ViewHolder::#device_view_holder_extension_ident(unsafe {#fn_create_device_ident(dims.into(), data)}),
                         _marker: PhantomData,
-                    }
-                }
-
-                #[allow(dead_code)]
-                pub fn get_view(&self) -> *const #device_view_holder_ident {
-                    match self.view_holder {
-                        ViewHolder::#device_view_holder_extension_ident(v) => v as *const _,
-                        _ => unreachable!(),
                     }
                 }
 
