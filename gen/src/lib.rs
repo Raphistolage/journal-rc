@@ -1,5 +1,6 @@
 mod config;
-mod deep_copy_gen;
+mod function_create_mirror;
+mod function_deep_copy;
 mod function_trait;
 mod method_create_view;
 mod method_data;
@@ -10,14 +11,17 @@ mod parser;
 mod view_gen;
 
 use config::ConfigTypeDimLayout;
-use deep_copy_gen::DeepCopyConfig;
+use function_deep_copy::DeepCopyConfig;
 use parser::*;
 
 use quote::{format_ident, quote};
 use std::fs;
 use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 
-use crate::{function_trait::FunctionBridgeGenerator, view_gen::ViewGenConfig};
+use crate::{
+    function_create_mirror::CreateMirrorConfig, function_trait::FunctionBridgeGenerator,
+    view_gen::ViewGenConfig,
+};
 
 /// Core of the Krokkos crate.
 ///
@@ -90,16 +94,22 @@ inline void kokkos_finalize() {{
 
                     let config = ConfigTypeDimLayout::new(data_type, dimension, layout);
 
+                    let view_config = ViewGenConfig::new(&config);
+                    let view_decls_config = view_config.get_decls_config();
+                    let view_impl_config = view_config.get_impl_config();
+                    let view_cpp_config = view_config.get_cpp_impl_config().to_string();
+
                     let deep_copy_config = DeepCopyConfig::new(&config);
                     let deep_copy_decls_config = deep_copy_config.get_func_decls_config();
                     let deep_copy_match_config = deep_copy_config.get_func_matchs_config();
                     let deep_copy_cpp_config_string =
                         deep_copy_config.get_func_cpp_config().to_string();
 
-                    let view_config = ViewGenConfig::new(&config);
-                    let view_decls_config = view_config.get_decls_config();
-                    let view_impl_config = view_config.get_impl_config();
-                    let view_cpp_config = view_config.get_cpp_impl_config().to_string();
+                    let create_mirror_config = CreateMirrorConfig::new(&config);
+                    let create_mirror_decls_config = create_mirror_config.get_func_decls_config();
+                    let create_mirror_match_config = create_mirror_config.get_func_matchs_config();
+                    let create_mirror_cpp_config_string =
+                        create_mirror_config.get_func_cpp_config().to_string();
 
                     let rust_type_str = data_type.to_string();
                     let ty: Type = syn::parse_str(&rust_type_str).unwrap();
@@ -187,14 +197,6 @@ inline void kokkos_finalize() {{
                     let device_extension = format!("{}_{}", raw_extension, device_mem_space_str);
 
                     let fn_get_at_ident = format_ident!("get_at_{}", host_extension);
-                    let fn_create_mirror_hth_ident =
-                        format_ident!("create_mirror_hth_{}", raw_extension);
-                    let fn_create_mirror_dth_ident =
-                        format_ident!("create_mirror_dth_{}", raw_extension);
-                    let fn_create_mirror_htd_ident =
-                        format_ident!("create_mirror_htd_{}", raw_extension);
-                    let fn_create_mirror_dtd_ident =
-                        format_ident!("create_mirror_dtd_{}", raw_extension);
                     let fn_create_mirror_view_hth_ident =
                         format_ident!("create_mirror_view_hth_{}", raw_extension);
                     let fn_create_mirror_view_dth_ident =
@@ -239,14 +241,7 @@ inline void kokkos_finalize() {{
                         unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #ty;
                         #view_decls_config
                         #deep_copy_decls_config
-                        #[allow(dead_code)]
-                        unsafe fn #fn_create_mirror_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_create_mirror_dth_ident(src: *const #device_view_holder_ident) -> *mut #host_view_holder_ident;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_create_mirror_htd_ident(src: *const #host_view_holder_ident) -> *mut #device_view_holder_ident;
-                        #[allow(dead_code)]
-                        unsafe fn #fn_create_mirror_dtd_ident(src: *const #device_view_holder_ident) -> *mut #device_view_holder_ident;
+                        #create_mirror_decls_config
                         #[allow(dead_code)]
                         unsafe fn #fn_create_mirror_view_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
                         #[allow(dead_code)]
@@ -286,26 +281,7 @@ inline void kokkos_finalize() {{
                     });
 
                     create_mirror_matches_impls.push(quote! {
-                        ViewHolder::#host_view_holder_extension_ident(v) => {
-                            match mem_space {
-                                MemSpace::HostSpace => unsafe {
-                                    ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_hth_ident(v as *const _))
-                                },
-                                MemSpace::DeviceSpace => unsafe {
-                                    ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_htd_ident(v as *const _))
-                                },
-                            }
-                        },
-                        ViewHolder::#device_view_holder_extension_ident(v) => {
-                            match mem_space {
-                                MemSpace::HostSpace => unsafe {
-                                    ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_dth_ident(v as *const _))
-                                },
-                                MemSpace::DeviceSpace => unsafe {
-                                    ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_dtd_ident(v as *const _))
-                                },
-                            }
-                        }
+                        #create_mirror_match_config
                     });
 
                     create_mirror_view_matches_impls.push(quote! {
@@ -360,25 +336,7 @@ inline void kokkos_finalize() {{
 
 {deep_copy_cpp_config_string}
 
-ViewHolder_{host_extension}* create_mirror_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
-    auto mirror_view = Kokkos::create_mirror(Kokkos::HostSpace(), src->get_view());
-    return new ViewHolder_{host_extension}(mirror_view);
-}}
-
-ViewHolder_{host_extension}* create_mirror_dth_{raw_extension}(const ViewHolder_{device_extension}* src) {{
-    auto mirror_view = Kokkos::create_mirror(Kokkos::HostSpace(), src->get_view());
-    return new ViewHolder_{host_extension}(mirror_view);
-}}
-
-ViewHolder_{device_extension}* create_mirror_htd_{raw_extension}(const ViewHolder_{host_extension}* src) {{
-    auto mirror_view = Kokkos::create_mirror(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
-    return new ViewHolder_{device_extension}(mirror_view);
-}}
-
-ViewHolder_{device_extension}* create_mirror_dtd_{raw_extension}(const ViewHolder_{device_extension}* src) {{
-    auto mirror_view = Kokkos::create_mirror(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
-    return new ViewHolder_{device_extension}(mirror_view);
-}}
+{create_mirror_cpp_config_string}
 
 ViewHolder_{host_extension}* create_mirror_view_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
     auto mirror_view = Kokkos::create_mirror_view(Kokkos::HostSpace(), src->get_view());
