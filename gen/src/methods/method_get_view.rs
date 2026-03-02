@@ -1,4 +1,5 @@
-use crate::{config::ConfigTypeDimLayout, method_trait::MethodBridgeGenerator};
+use super::method_trait::MethodBridgeGenerator;
+use crate::config::ConfigTypeDimLayout;
 use quote::{ToTokens, quote};
 
 // Core struct for the .get_view() method's implementation for the HOST view, to be used in view_gen.rs

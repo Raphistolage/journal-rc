@@ -1,11 +1,13 @@
-use crate::{
-    config::ConfigTypeDimLayout,
+use crate::config::ConfigTypeDimLayout;
+
+use crate::methods::{
     method_create_view::{FromShapeDeviceMethod, FromShapeHostMethod},
     method_data::{DataDeviceMethod, DataHostMethod},
     method_extent::{ExtentDeviceMethod, ExtentHostMethod},
     method_get_view::{GetViewDeviceMethod, GetViewHostMethod},
     method_trait::{DeviceMethods, HostMethods},
 };
+
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;

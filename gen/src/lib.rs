@@ -1,30 +1,24 @@
 mod config;
-mod function_create_mirror;
-mod function_create_mirror_view;
-mod function_create_mirror_view_and_copy;
-mod function_deep_copy;
-mod function_trait;
-mod method_create_view;
-mod method_data;
-mod method_extent;
-mod method_get_view;
-mod method_trait;
+mod functions;
+mod methods;
 mod parser;
 mod view_gen;
 
 use config::ConfigTypeDimLayout;
-use function_deep_copy::DeepCopyConfig;
+use functions::function_deep_copy::DeepCopyConfig;
 use parser::*;
 
 use quote::{format_ident, quote};
 use std::fs;
 use syn::{Ident, Item, Token, Type, punctuated::Punctuated};
 
-use crate::{
+use view_gen::ViewGenConfig;
+
+use functions::{
     function_create_mirror::CreateMirrorConfig,
     function_create_mirror_view::CreateMirrorViewConfig,
     function_create_mirror_view_and_copy::CreateMirrorViewAndCopyConfig,
-    function_trait::FunctionBridgeGenerator, view_gen::ViewGenConfig,
+    function_trait::FunctionBridgeGenerator,
 };
 
 /// Core of the Krokkos crate.
