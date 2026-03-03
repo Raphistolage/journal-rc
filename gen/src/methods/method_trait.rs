@@ -8,17 +8,18 @@ use super::{
     method_get_view::{GetViewDeviceMethod, GetViewHostMethod},
 };
 
-// Trait responsible for the View's methods generation. The three parts are to be used in different quote! and String generation :
-// - get_method_rust_impl_config returns a struct implementing ToTokens, to be used in the functions declarations inside the generated Cxx bridge
-// - get_method_decl_config returns a struct implementing ToTokens, to be used in the user exposed function, inside the match over the ViewHolder type.
-// - get_cpp_config returns a struct implementing ToString, to be used for producing a String corresponding to the C++ implementation of the method.
+/// Trait for generating bridge code for a View method (e.g. `extent`, `data`, `from_shape`).
+/// Implementors provide Rust impl blocks, CXX bridge declarations, and C++ implementations.
 pub trait MethodBridgeGenerator {
+    /// Returns a [`ToTokens`] config for the Rust method implementation.
     fn get_method_rust_impl_config(&self) -> impl ToTokens;
+    /// Returns a [`ToTokens`] config for the CXX bridge function declaration.
     fn get_method_decl_config(&self) -> impl ToTokens;
+    /// Returns a [`ToString`] config producing the C++ implementation.
     fn get_cpp_config(&self) -> impl ToString;
 }
 
-// An enum to represent any of the methods of the View<T,D,L,HostSpace>. Used to store the Methods structs inside a vector.
+/// Enum wrapping all method generators for `View<T,D,L,HostSpace>`.
 pub enum HostMethods<'a> {
     Extent(ExtentHostMethod<'a>),
     Data(DataHostMethod<'a>),
@@ -27,7 +28,7 @@ pub enum HostMethods<'a> {
 }
 
 impl<'a> HostMethods<'a> {
-    // Access method to reach the ToTokens impl of the underlying MethodDeclConfig stored in the enum's instantiation.
+    /// Access method to the inner [`ToTokens`] for CXX bridge declarations.
     pub fn decl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -49,7 +50,7 @@ impl<'a> HostMethods<'a> {
         }
     }
 
-    // Access method to reach the ToTokens impl of the underlying MethodImplConfig stored in the enum's instantiation.
+    /// Access method to the inner [`ToTokens`] for Rust impl generation.
     pub fn impl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -71,7 +72,7 @@ impl<'a> HostMethods<'a> {
         }
     }
 
-    // Access method to reach the ToString impl of the underlying MethodCppConfig stored in the enum's instantiation.
+    /// Access method to the inner [`ToString`] for C++ code generation.
     pub fn cpp_impl_to_string(&self) -> String {
         match self {
             Self::Extent(m) => m.get_cpp_config().to_string(),
@@ -82,7 +83,7 @@ impl<'a> HostMethods<'a> {
     }
 }
 
-// An enum to represent any of the methods of the View<T,D,L,DeviceSpace>. Used to store the Methods structs inside a vector.
+/// Enum wrapping all method generators for `View<T,D,L,DeviceSpace>`.
 pub enum DeviceMethods<'a> {
     Extent(ExtentDeviceMethod<'a>),
     Data(DataDeviceMethod<'a>),
@@ -91,7 +92,7 @@ pub enum DeviceMethods<'a> {
 }
 
 impl<'a> DeviceMethods<'a> {
-    // Access method to reach the ToTokens impl of the underlying MethodDeclConfig stored in the enum's instantiation.
+    /// Access method to the inner [`ToTokens`] for CXX bridge declarations.
     pub fn decl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -113,7 +114,7 @@ impl<'a> DeviceMethods<'a> {
         }
     }
 
-    // Access method to reach the ToTokens impl of the underlying MethodImplConfig stored in the enum's instantiation.
+    /// Access method to the inner [`ToTokens`] for Rust impl generation.
     pub fn impl_to_tokens(&self, tokens: &mut TokenStream) {
         match self {
             Self::Extent(m) => {
@@ -135,7 +136,7 @@ impl<'a> DeviceMethods<'a> {
         }
     }
 
-    // Access method to reach the ToString impl of the underlying MethodCppConfig stored in the enum's instantiation.
+    /// Access method to the inner [`ToString`] for C++ code generation.
     pub fn cpp_impl_to_string(&self) -> String {
         match self {
             Self::Extent(m) => m.get_cpp_config().to_string(),
