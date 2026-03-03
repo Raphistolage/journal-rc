@@ -2,12 +2,13 @@ use super::method_trait::MethodBridgeGenerator;
 use crate::config::ConfigTypeDimLayout;
 use quote::{ToTokens, quote};
 
-// Core struct for the .get_view() method's implementation for the HOST view, to be used in view_gen.rs
+/// Code generator for the `get_view()` method on `View<T,D,L,HostSpace>`.
 pub struct GetViewHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> GetViewHostMethod<'a> {
+    /// Creates a new `GetViewHostMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         GetViewHostMethod { config }
     }
@@ -27,7 +28,8 @@ impl<'a> MethodBridgeGenerator for GetViewHostMethod<'a> {
     }
 }
 
-// Sub-config of the GetViewHostMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `GetViewHostMethod`
+/// Generates the Rust `get_view()` impl for host views.
 struct GetViewHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -49,8 +51,8 @@ impl<'a> ToTokens for GetViewHostMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the GetViewHostMethod struct, handling the generation of it's function declaration in the Cxx bridge.
-// Here it is empty, because the get_view() method is pure Rust, there is no C++ background, so no function declaration in the Cxx bridge.
+/// Sub-config of `GetViewHostMethod`
+/// Empty declaration config,`get_view()` is pure Rust, no CXX bridge declaration needed.
 pub struct GetViewHostMethodDeclConfig {}
 
 impl ToTokens for GetViewHostMethodDeclConfig {
@@ -58,8 +60,8 @@ impl ToTokens for GetViewHostMethodDeclConfig {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {}
 }
 
-// Sub-config of the GetViewHostMethod struct, handling the generation of it's C++ implementation.
-// Here it is empty, because the get_view() method is pure Rust, there is no C++ background, so no function implementation on the C++ side.
+/// Sub-config of `GetViewHostMethod`
+/// Empty C++ config, `get_view()` is pure Rust, no C++ implementation needed.
 struct GetViewHostMethodCPPConfig {}
 
 #[allow(clippy::to_string_trait_impl)]
@@ -69,12 +71,13 @@ impl ToString for GetViewHostMethodCPPConfig {
     }
 }
 
-// Core struct for the .get_view() method's implementation for the DEVICE view, to be used in view_gen.rs
+/// Code generator for the `get_view()` method on `View<T,D,L,DeviceSpace>`.
 pub struct GetViewDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> GetViewDeviceMethod<'a> {
+    /// Creates a new `GetViewDeviceMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         GetViewDeviceMethod { config }
     }
@@ -94,7 +97,8 @@ impl<'a> MethodBridgeGenerator for GetViewDeviceMethod<'a> {
     }
 }
 
-// Sub-config of the GetViewDeviceMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `GetViewDeviceMethod`
+/// Generates the Rust `get_view()` impl for device views.
 struct GetViewDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -116,8 +120,8 @@ impl<'a> ToTokens for GetViewDeviceMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the GetViewDeviceMethod struct, handling the generation of it's function declaration in the Cxx bridge.
-// Here it is empty, because the get_view() method is pure Rust, there is no C++ background, so no function declaration in the Cxx bridge.
+/// Sub-config of `GetViewDeviceMethod`
+/// Empty declaration config, `get_view()` is pure Rust, no CXX bridge declaration needed.
 struct GetViewDeviceMethodDeclConfig {}
 
 impl ToTokens for GetViewDeviceMethodDeclConfig {
@@ -125,8 +129,8 @@ impl ToTokens for GetViewDeviceMethodDeclConfig {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {}
 }
 
-// Sub-config of the GetViewDeviceMethod struct, handling the generation of it's C++ implementation.
-// Here it is empty, because the get_view() method is pure Rust, there is no C++ background, so no function implementation on the C++ side.
+/// Sub-config of `GetViewDeviceMethod`
+/// Empty C++ config, `get_view()` is pure Rust, no C++ implementation needed.
 struct GetViewDeviceMethodCPPConfig {}
 
 #[allow(clippy::to_string_trait_impl)]
