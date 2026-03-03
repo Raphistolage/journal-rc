@@ -2,12 +2,13 @@ use super::method_trait::MethodBridgeGenerator;
 use crate::config::ConfigTypeDimLayout;
 use quote::{ToTokens, format_ident, quote};
 
-// Core struct for the .extent() method's implementation for the HOST view, to be used in view_gen.rs
+/// Code generator for the `extent()` method on `View<T,D,L,HostSpace>`.
 pub struct ExtentHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> ExtentHostMethod<'a> {
+    /// Creates a new `ExtentHostMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         ExtentHostMethod { config }
     }
@@ -31,7 +32,8 @@ impl<'a> MethodBridgeGenerator for ExtentHostMethod<'a> {
     }
 }
 
-// Sub-config of the ExtentHostMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `ExtentHostMethod`
+/// Generates the Rust `extent()` impl for host views.
 struct ExtentHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -58,7 +60,8 @@ impl<'a> ToTokens for ExtentHostMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the ExtentHostMethod struct, handling the generation of it's function declaration in the Cxx bridge.
+/// Sub-config of `ExtentHostMethod`
+/// Generates the CXX bridge `extent()` function declaration for host views.
 pub struct ExtentHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -74,7 +77,8 @@ impl<'a> ToTokens for ExtentHostMethodDeclConfig<'a> {
     }
 }
 
-// Sub-config of the ExtentHostMethod struct, handling the generation of it's C++ implementation.
+/// Sub-config of `ExtentHostMethod`
+/// Generates the C++ `extent()` implementation for host views.
 struct ExtentHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -93,12 +97,13 @@ size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim)
     }
 }
 
-// Core struct for the .extent() method's implementation for the DEVICE view, to be used in view_gen.rs
+/// Code generator for the `extent()` method on `View<T,D,L,DeviceSpace>`.
 pub struct ExtentDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> ExtentDeviceMethod<'a> {
+    /// Creates a new `ExtentDeviceMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         ExtentDeviceMethod { config }
     }
@@ -122,7 +127,8 @@ impl<'a> MethodBridgeGenerator for ExtentDeviceMethod<'a> {
     }
 }
 
-// Sub-config of the ExtentDeviceMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `ExtentDeviceMethod`
+/// Generates the Rust `extent()` impl for device views.
 struct ExtentDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -150,7 +156,8 @@ impl<'a> ToTokens for ExtentDeviceMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the ExtentDeviceMethod struct, handling the generation of it's function declaration in the Cxx bridge.
+/// Sub-config of `ExtentDeviceMethod`
+/// Generates the CXX bridge `extent()` function declaration for device views.
 struct ExtentDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -167,7 +174,8 @@ impl<'a> ToTokens for ExtentDeviceMethodDeclConfig<'a> {
     }
 }
 
-// Sub-config of the ExtentDeviceMethod struct, handling the generation of it's C++ implementation.
+/// Sub-config of `ExtentDeviceMethod`
+/// Generates the C++ `extent()` implementation for device views.
 struct ExtentDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
