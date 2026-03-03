@@ -2,12 +2,13 @@ use super::method_trait::MethodBridgeGenerator;
 use crate::config::ConfigTypeDimLayout;
 use quote::{ToTokens, format_ident, quote};
 
-// Core struct for the .from_shape() method's implementation for the HOST view, to be used in view_gen.rs
+/// Code generator for the `from_shape()` method on `View<T,D,L,HostSpace>`.
 pub struct FromShapeHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> FromShapeHostMethod<'a> {
+    /// Creates a new `FromShapeHostMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         FromShapeHostMethod { config }
     }
@@ -31,7 +32,8 @@ impl<'a> MethodBridgeGenerator for FromShapeHostMethod<'a> {
     }
 }
 
-// Sub-config of the FromShapeHostMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `FromShapeHostMethod`
+/// Generates the Rust `from_shape()` impl for host views.
 struct FromShapeHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -57,7 +59,8 @@ impl<'a> ToTokens for FromShapeHostMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the FromShapeHostMethod struct, handling the generation of it's function declaration in the Cxx bridge.
+/// Sub-config of `FromShapeHostMethod`
+/// Generates the CXX bridge `create_view()` function declaration for host views.
 pub struct FromShapeHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -76,7 +79,8 @@ impl<'a> ToTokens for FromShapeHostMethodDeclConfig<'a> {
     }
 }
 
-// Sub-config of the FromShapeHostMethod struct, handling the generation of it's C++ implementation.
+/// Sub-config of `FromShapeHostMethod`
+/// Generates the C++ `create_view()` implementation for host views.
 struct FromShapeHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -104,12 +108,13 @@ ViewHolder_{host_extension}* create_view_{host_extension}(rust::Vec<size_t> dime
     }
 }
 
-// Core struct for the .from_shape() method's implementation for the DEVICE view, to be used in view_gen.rs
+/// Code generator for the `from_shape()` method on `View<T,D,L,DeviceSpace>`.
 pub struct FromShapeDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> FromShapeDeviceMethod<'a> {
+    /// Creates a new `FromShapeDeviceMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         FromShapeDeviceMethod { config }
     }
@@ -133,7 +138,8 @@ impl<'a> MethodBridgeGenerator for FromShapeDeviceMethod<'a> {
     }
 }
 
-// Sub-config of the FromShapeDeviceMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `FromShapeDeviceMethod`
+/// Generates the Rust `from_shape()` impl for device views.
 struct FromShapeDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -159,7 +165,8 @@ impl<'a> ToTokens for FromShapeDeviceMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the FromShapeDeviceMethod struct, handling the generation of it's function declaration in the Cxx bridge.
+/// Sub-config of `FromShapeDeviceMethod`
+/// Generates the CXX bridge `create_view()` function declaration for device views.
 struct FromShapeDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -178,7 +185,8 @@ impl<'a> ToTokens for FromShapeDeviceMethodDeclConfig<'a> {
     }
 }
 
-// Sub-config of the FromShapeDeviceMethod struct, handling the generation of it's C++ implementation.
+/// Sub-config of `FromShapeDeviceMethod`
+/// Generates the C++ `create_view()` implementation for device views.
 struct FromShapeDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
