@@ -12,7 +12,8 @@ use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 use syn::Type;
 
-// Core structure giving access to the different parts of the view's implementation generator through it's methods in it's implementation.
+/// Core structure for generating View configuration.
+/// Gives access to the different parts of the view's generation configs (declaration, implementation and C++ implementation) through it's methods.
 pub struct ViewGenConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_methods: Vec<HostMethods<'a>>,
@@ -20,6 +21,7 @@ pub struct ViewGenConfig<'a> {
 }
 
 impl<'a> ViewGenConfig<'a> {
+    /// Creates a new `ViewGenConfig` from the given [`ConfigTypeDimLayout`], assigning it the desired methods.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         let host_methods = vec![
             HostMethods::Extent(ExtentHostMethod::new(config)),
@@ -40,6 +42,7 @@ impl<'a> ViewGenConfig<'a> {
         }
     }
 
+    /// Returns a [`ToTokens`] config for generating CXX bridge function declarations.
     pub fn get_decls_config(&self) -> impl ToTokens {
         ViewDeclsConfig {
             host_methods_decls_config: MethodsHostDeclsConfig {
@@ -51,6 +54,7 @@ impl<'a> ViewGenConfig<'a> {
         }
     }
 
+    /// Returns a [`ToTokens`] config for generating the Rust `impl View<T,D,L,M>` blocks.
     pub fn get_impl_config(&self) -> impl ToTokens {
         ViewImplConfig {
             config: self.config,
@@ -63,6 +67,7 @@ impl<'a> ViewGenConfig<'a> {
         }
     }
 
+    /// Returns a [`ToString`] config for generating the C++ ViewHolder structs and functions.
     pub fn get_cpp_impl_config(&self) -> impl ToString {
         ViewCPPConfig {
             config: self.config,
@@ -76,8 +81,8 @@ impl<'a> ViewGenConfig<'a> {
     }
 }
 
-// Sub-config of the ViewGenConfig, handling the generation of the declarations of the functions called by the view's methods,
-// inside the generated Cxx bridge, with strongly typed identifiers.
+/// Sub-config of `ViewGenConfig`
+/// Generates CXX bridge function declarations for both host and device view methods, with strongly typed identifiers.
 pub struct ViewDeclsConfig<'a> {
     host_methods_decls_config: MethodsHostDeclsConfig<'a>,
     device_methods_decls_config: MethodsDeviceDeclsConfig<'a>,
@@ -98,7 +103,8 @@ impl<'a> ToTokens for ViewDeclsConfig<'a> {
     }
 }
 
-// Sub-sub-config of the ViewGenConfig, handling the generation of the declarations of the functions called by the HOST-view's methods,
+/// Sub-config of `ViewDeclsConfig`
+/// Generates CXX bridge function declarations for host view methods.
 pub struct MethodsHostDeclsConfig<'a> {
     host_methods: &'a Vec<HostMethods<'a>>,
 }
@@ -111,7 +117,8 @@ impl<'a> ToTokens for MethodsHostDeclsConfig<'a> {
     }
 }
 
-// Sub-sub-config of the ViewGenConfig, handling the generation of the declarations of the functions called by the DEVICE-view's methods,
+/// Sub-config of `ViewDeclsConfig`
+/// Generates CXX bridge function declarations for device view methods.
 pub struct MethodsDeviceDeclsConfig<'a> {
     device_methods: &'a Vec<DeviceMethods<'a>>,
 }
@@ -124,7 +131,8 @@ impl<'a> ToTokens for MethodsDeviceDeclsConfig<'a> {
     }
 }
 
-// Sub-config of the ViewGenConfig, handling the generation of the whole Rust implementation of the user-accessible View<T,D,L,M> structure.
+/// Sub-config of `ViewGenConfig`
+/// Generates the full Rust `impl View<T,D,L,M>` blocks, including `Index` impls and methods.
 pub struct ViewImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_methods_impl_config: MethodsHostRustImplConfig<'a>,
@@ -176,7 +184,8 @@ impl<'a> ToTokens for ViewImplConfig<'a> {
     }
 }
 
-// Sub-sub-config of ViewGenConfig, handling the generation of the Rust implementations of the methods for the user-accessible View<T,D,L,HostSpace> structure.
+/// Sub-config of `ViewImplConfig`
+/// Generates the Rust method implementations for `View<T,D,L,HostSpace>`.
 pub struct MethodsHostRustImplConfig<'a> {
     host_methods: &'a Vec<HostMethods<'a>>,
 }
@@ -189,7 +198,8 @@ impl<'a> ToTokens for MethodsHostRustImplConfig<'a> {
     }
 }
 
-// Sub-sub-config of ViewGenConfig, handling the generation of the Rust implementations of the methods for the user-accessible View<T,D,L,DeviceSpace> structure.
+/// Sub-config of `ViewImplConfig`
+/// Generates the Rust method implementations for `View<T,D,L,DeviceSpace>`.
 pub struct MethodsDeviceRustImplConfig<'a> {
     device_methods: &'a Vec<DeviceMethods<'a>>,
 }
@@ -202,7 +212,8 @@ impl<'a> ToTokens for MethodsDeviceRustImplConfig<'a> {
     }
 }
 
-// Sub-config of ViewGenConfig, handling the generation of the C++ implementations of the structures, functions and methods used by the user-accessible View<T,D,L,M>.
+/// Sub-config of `ViewGenConfig`
+/// Generates the C++ ViewHolder structs and associated free functions for a view configuration.
 pub struct ViewCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_cpp_config: MethodsHostCPPConfig<'a>,
@@ -265,7 +276,8 @@ struct ViewHolder_{device_extension} {{
     }
 }
 
-// Sub-sub-config of ViewGenConfig, handling the generation of the Rust HOST-view's methods associated C++ functions.
+/// Sub-config of `ViewCPPConfig`
+/// Generates C++ code for host view methods.
 struct MethodsHostCPPConfig<'a> {
     host_methods: &'a Vec<HostMethods<'a>>,
 }
@@ -281,7 +293,8 @@ impl<'a> ToString for MethodsHostCPPConfig<'a> {
     }
 }
 
-// Sub-sub-config of ViewGenConfig, handling the generation of the Rust DEVICE-view's methods associated C++ functions.
+/// Sub-config of `ViewCPPConfig`
+/// Generates C++ code for device view methods.
 struct MethodsDeviceCPPConfig<'a> {
     device_methods: &'a Vec<DeviceMethods<'a>>,
 }
