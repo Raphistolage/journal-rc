@@ -3,12 +3,13 @@ use crate::config::ConfigTypeDimLayout;
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
-// Core structure giving acces to the different parts of deep_copy's implementation generator.
+/// Code generator for the `Kokkos::create_mirror_view_and_copy` bridge function.
 pub struct CreateMirrorViewAndCopyConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> CreateMirrorViewAndCopyConfig<'a> {
+    /// Creates a new `CreateMirrorViewAndCopyConfig` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         CreateMirrorViewAndCopyConfig { config }
     }
@@ -34,7 +35,8 @@ impl<'a> FunctionBridgeGenerator for CreateMirrorViewAndCopyConfig<'a> {
     }
 }
 
-// Sub-config of create_mirror_view_and_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'create_mirror_view_and_copy'.
+/// Sub-config of `CreateMirrorViewAndCopyConfig`
+/// Generates match arms for the user accessible `create_mirror_view_and_copy` function, over all ViewHolder variants and memory spaces.
 pub struct CreateMirrorViewAndCopyMatchConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -83,7 +85,8 @@ impl<'a> ToTokens for CreateMirrorViewAndCopyMatchConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
+/// Sub-config of `CreateMirrorViewAndCopyConfig`
+/// Generates CXX bridge declarations for the four `create_mirror_view_and_copy` variants, with strongly typed identifiers (e.g hth: host to host, dth: device to host, ...).
 pub struct CreateMirrorViewAndCopyDeclsConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -117,7 +120,8 @@ impl<'a> ToTokens for CreateMirrorViewAndCopyDeclsConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by CreateMirrorViewAndCopyDeclsConfig.
+/// Sub-config of `CreateMirrorViewAndCopyConfig`
+/// Generates the C++ implementations for the `create_mirror_view` bridge functions.
 pub struct CreateMirrorViewAndCopyCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
