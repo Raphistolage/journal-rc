@@ -29,6 +29,7 @@ impl<'a> MethodBridgeGenerator for GetViewHostMethod<'a> {
 }
 
 /// Sub-config of `GetViewHostMethod`
+///
 /// Generates the Rust `get_view()` impl for host views.
 struct GetViewHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -52,6 +53,7 @@ impl<'a> ToTokens for GetViewHostMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `GetViewHostMethod`
+///
 /// Empty declaration config,`get_view()` is pure Rust, no CXX bridge declaration needed.
 pub struct GetViewHostMethodDeclConfig {}
 
@@ -61,6 +63,7 @@ impl ToTokens for GetViewHostMethodDeclConfig {
 }
 
 /// Sub-config of `GetViewHostMethod`
+///
 /// Empty C++ config, `get_view()` is pure Rust, no C++ implementation needed.
 struct GetViewHostMethodCPPConfig {}
 
@@ -98,6 +101,7 @@ impl<'a> MethodBridgeGenerator for GetViewDeviceMethod<'a> {
 }
 
 /// Sub-config of `GetViewDeviceMethod`
+///
 /// Generates the Rust `get_view()` impl for device views.
 struct GetViewDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -121,6 +125,7 @@ impl<'a> ToTokens for GetViewDeviceMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `GetViewDeviceMethod`
+///
 /// Empty declaration config, `get_view()` is pure Rust, no CXX bridge declaration needed.
 struct GetViewDeviceMethodDeclConfig {}
 
@@ -130,6 +135,7 @@ impl ToTokens for GetViewDeviceMethodDeclConfig {
 }
 
 /// Sub-config of `GetViewDeviceMethod`
+///
 /// Empty C++ config, `get_view()` is pure Rust, no C++ implementation needed.
 struct GetViewDeviceMethodCPPConfig {}
 

@@ -36,6 +36,7 @@ impl<'a> FunctionBridgeGenerator for DeepCopyConfig<'a> {
 }
 
 /// Sub-config of `DeepCopyConfig`
+///
 /// Generates match arms for the user accessible `deep_copy` function, over all ViewHolder variants and memory spaces.
 pub struct DeepCopyMatchConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -84,6 +85,7 @@ impl<'a> ToTokens for DeepCopyMatchConfig<'a> {
 }
 
 /// Sub-config of `DeepCopyConfig`
+///
 /// Generates CXX bridge declarations for the four `deep_copy` variants, with strongly typed identifiers (e.g hth: host to host, dth: device to host, ...).
 pub struct DeepCopyDeclsConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -115,6 +117,7 @@ impl<'a> ToTokens for DeepCopyDeclsConfig<'a> {
 }
 
 /// Sub-config of `DeepCopyConfig`
+///
 /// Generates the C++ implementations for the `deep_copy` bridge functions.
 pub struct DeepCopyCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,

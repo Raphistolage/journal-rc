@@ -1,6 +1,7 @@
 use quote::ToTokens;
 
 /// Trait for generating bridge code for a Kokkos function (e.g. `deep_copy`, `create_mirror`).
+///
 /// Implementors provide CXX bridge declarations, Rust implementation's match arms, and C++ implementations.
 pub trait FunctionBridgeGenerator {
     /// Returns a [`ToTokens`] config for the function declarations in the CXX bridge.

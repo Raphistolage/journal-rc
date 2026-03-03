@@ -1,8 +1,8 @@
-mod config;
-mod functions;
-mod methods;
-mod parser;
-mod view_gen;
+pub mod config;
+pub mod functions;
+pub mod methods;
+pub mod parser;
+pub mod view_gen;
 
 use config::ConfigTypeDimLayout;
 use functions::function_deep_copy::DeepCopyConfig;

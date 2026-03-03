@@ -33,6 +33,7 @@ impl<'a> MethodBridgeGenerator for DataHostMethod<'a> {
 }
 
 /// Sub-config of `DataHostMethod`
+///
 /// Generates the Rust `data()` impl for host views.
 struct DataHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -57,6 +58,7 @@ impl<'a> ToTokens for DataHostMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `DataHostMethod`
+///
 /// Generates the CXX bridge `data()` function declaration for host views.
 struct DataHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -76,6 +78,7 @@ impl<'a> ToTokens for DataHostMethodDeclConfig<'a> {
 }
 
 /// Sub-config of `DataHostMethod`
+///
 /// Generates the C++ `data()` implementation for host views.
 struct DataHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -127,6 +130,7 @@ impl<'a> MethodBridgeGenerator for DataDeviceMethod<'a> {
 }
 
 /// Sub-config of `DataDeviceMethod`
+///
 /// Generates the Rust `data()` impl for device views.
 struct DataDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -151,6 +155,7 @@ impl<'a> ToTokens for DataDeviceMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `DataDeviceMethod`
+///
 /// Generates the CXX bridge `data()` function declaration for device views.
 struct DataDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -170,6 +175,7 @@ impl<'a> ToTokens for DataDeviceMethodDeclConfig<'a> {
 }
 
 /// Sub-config of `DataDeviceMethod`
+///
 /// Generates the C++ `data()` implementation for device views.
 struct DataDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,

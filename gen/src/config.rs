@@ -3,6 +3,7 @@ use quote::format_ident;
 use syn::{Ident, Type};
 
 /// Holds the data type, dimension, and layout of a View to be implemented.
+///
 /// Provides methods to generate the Idents, Types, and Strings needed for code generation.
 #[derive(Debug, Clone, Copy)]
 pub struct ConfigTypeDimLayout {

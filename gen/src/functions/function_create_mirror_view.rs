@@ -36,6 +36,7 @@ impl<'a> FunctionBridgeGenerator for CreateMirrorViewConfig<'a> {
 }
 
 /// Sub-config of `CreateMirrorViewConfig`
+///
 /// Generates match arms for the user accessible `create_mirror_view` function, over all ViewHolder variants and memory spaces.
 pub struct CreateMirrorViewMatchConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -86,6 +87,7 @@ impl<'a> ToTokens for CreateMirrorViewMatchConfig<'a> {
 }
 
 /// Sub-config of `CreateMirrorViewConfig`
+///
 /// Generates CXX bridge declarations for the four `create_mirror_view` variants, with strongly typed identifiers (e.g hth: host to host, dth: device to host, ...).
 pub struct CreateMirrorViewDeclsConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -121,6 +123,7 @@ impl<'a> ToTokens for CreateMirrorViewDeclsConfig<'a> {
 }
 
 /// Sub-config of `CreateMirrorViewConfig`
+///
 /// Generates the C++ implementations for the `create_mirror_view` bridge functions.
 pub struct CreateMirrorViewCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,

@@ -9,6 +9,7 @@ use super::{
 };
 
 /// Trait for generating bridge code for a View method (e.g. `extent`, `data`, `from_shape`).
+///
 /// Implementors provide Rust impl blocks, CXX bridge declarations, and C++ implementations.
 pub trait MethodBridgeGenerator {
     /// Returns a [`ToTokens`] config for the Rust method implementation.

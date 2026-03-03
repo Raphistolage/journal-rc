@@ -33,6 +33,7 @@ impl<'a> MethodBridgeGenerator for FromShapeHostMethod<'a> {
 }
 
 /// Sub-config of `FromShapeHostMethod`
+///
 /// Generates the Rust `from_shape()` impl for host views.
 struct FromShapeHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -60,6 +61,7 @@ impl<'a> ToTokens for FromShapeHostMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `FromShapeHostMethod`
+///
 /// Generates the CXX bridge `create_view()` function declaration for host views.
 pub struct FromShapeHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -80,6 +82,7 @@ impl<'a> ToTokens for FromShapeHostMethodDeclConfig<'a> {
 }
 
 /// Sub-config of `FromShapeHostMethod`
+///
 /// Generates the C++ `create_view()` implementation for host views.
 struct FromShapeHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -139,6 +142,7 @@ impl<'a> MethodBridgeGenerator for FromShapeDeviceMethod<'a> {
 }
 
 /// Sub-config of `FromShapeDeviceMethod`
+///
 /// Generates the Rust `from_shape()` impl for device views.
 struct FromShapeDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -166,6 +170,7 @@ impl<'a> ToTokens for FromShapeDeviceMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `FromShapeDeviceMethod`
+///
 /// Generates the CXX bridge `create_view()` function declaration for device views.
 struct FromShapeDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -186,6 +191,7 @@ impl<'a> ToTokens for FromShapeDeviceMethodDeclConfig<'a> {
 }
 
 /// Sub-config of `FromShapeDeviceMethod`
+///
 /// Generates the C++ `create_view()` implementation for device views.
 struct FromShapeDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,

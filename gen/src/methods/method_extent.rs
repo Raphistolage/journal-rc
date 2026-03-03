@@ -33,6 +33,7 @@ impl<'a> MethodBridgeGenerator for ExtentHostMethod<'a> {
 }
 
 /// Sub-config of `ExtentHostMethod`
+///
 /// Generates the Rust `extent()` impl for host views.
 struct ExtentHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -61,6 +62,7 @@ impl<'a> ToTokens for ExtentHostMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `ExtentHostMethod`
+///
 /// Generates the CXX bridge `extent()` function declaration for host views.
 pub struct ExtentHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -78,6 +80,7 @@ impl<'a> ToTokens for ExtentHostMethodDeclConfig<'a> {
 }
 
 /// Sub-config of `ExtentHostMethod`
+///
 /// Generates the C++ `extent()` implementation for host views.
 struct ExtentHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -128,6 +131,7 @@ impl<'a> MethodBridgeGenerator for ExtentDeviceMethod<'a> {
 }
 
 /// Sub-config of `ExtentDeviceMethod`
+///
 /// Generates the Rust `extent()` impl for device views.
 struct ExtentDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -157,6 +161,7 @@ impl<'a> ToTokens for ExtentDeviceMethodRustImplConfig<'a> {
 }
 
 /// Sub-config of `ExtentDeviceMethod`
+///
 /// Generates the CXX bridge `extent()` function declaration for device views.
 struct ExtentDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
@@ -175,6 +180,7 @@ impl<'a> ToTokens for ExtentDeviceMethodDeclConfig<'a> {
 }
 
 /// Sub-config of `ExtentDeviceMethod`
+///
 /// Generates the C++ `extent()` implementation for device views.
 struct ExtentDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
