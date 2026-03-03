@@ -3,12 +3,13 @@ use crate::config::ConfigTypeDimLayout;
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
-// Core structure giving acces to the different parts of deep_copy's implementation generator.
+/// Code generator for the `Kokkos::create_mirror` bridge function.
 pub struct CreateMirrorConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> CreateMirrorConfig<'a> {
+    /// Creates a new `CreateMirrorConfig` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         CreateMirrorConfig { config }
     }
@@ -34,7 +35,8 @@ impl<'a> FunctionBridgeGenerator for CreateMirrorConfig<'a> {
     }
 }
 
-// Sub-config of create_mirror's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'create_mirror'.
+/// Sub-config of `CreateMirrorConfig`
+/// Generates match arms for the user accessible `create_mirror` function, over all ViewHolder variants and memory spaces.
 pub struct CreateMirrorMatchConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -79,7 +81,8 @@ impl<'a> ToTokens for CreateMirrorMatchConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
+/// Sub-config of `CreateMirrorConfig`
+/// Generates CXX bridge declarations for the four `create_mirror` variants, with strongly typed identifiers (e.g hth: host to host, dth: device to host, ...).
 pub struct CreateMirrorDeclsConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -109,7 +112,8 @@ impl<'a> ToTokens for CreateMirrorDeclsConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by CreateMirrorDeclsConfig.
+/// Sub-config of `CreateMirrorConfig`
+/// Generates the C++ implementations for the `create_mirror` bridge functions.
 pub struct CreateMirrorCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
