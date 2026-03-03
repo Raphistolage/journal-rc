@@ -2,8 +2,8 @@ use crate::parser::{Dimension, Layout, ToCppTypeStr, ViewDataType};
 use quote::format_ident;
 use syn::{Ident, Type};
 
-// Struct holding the data_type, the dimension and the layout of a View to be implemented.
-// This struct gives access to different methods to generate the Idents, Types and Strings necessary for the code generation in gen/src/lib.rs
+/// Holds the data type, dimension, and layout of a View to be implemented.
+/// Provides methods to generate the Idents, Types, and Strings needed for code generation.
 #[derive(Debug, Clone, Copy)]
 pub struct ConfigTypeDimLayout {
     data_type: ViewDataType,
@@ -12,6 +12,7 @@ pub struct ConfigTypeDimLayout {
 }
 
 impl ConfigTypeDimLayout {
+    /// Creates a new configuration from the given data type, dimension, and layout.
     pub fn new(data_type: ViewDataType, dimension: Dimension, layout: Layout) -> Self {
         ConfigTypeDimLayout {
             data_type,
@@ -20,38 +21,37 @@ impl ConfigTypeDimLayout {
         }
     }
 
-    // Returns the data type of the view as a Type
+    /// Returns the data type of the view as a [`syn::Type`].
     pub fn get_data_type(&self) -> Type {
         syn::parse_str(self.data_type.to_string().as_str()).unwrap()
     }
 
-    // Returns the layout of the view, in a String
+    /// Returns the layout of the view as a `String`.
     pub fn get_layout(&self) -> String {
         self.layout.to_string()
     }
 
-    // Returns the dimension of the view, in a String "Dim{i}"
+    /// Returns the dimension of the view as a `String` (e.g. `"Dim2"`).
     pub fn get_dimension_string(&self) -> String {
         self.dimension.to_string()
     }
 
-    // Returns the C++ equivalent of the data type of the view, in a String
+    /// Returns the C++ equivalent of the data type (e.g. `"double"` for `f64`).
     pub fn get_cpp_type(&self) -> String {
         self.data_type.cpp_type()
     }
 
-    // Returns the dimension of the view, in a u8
+    /// Returns the dimension of the view as a `u8`.
     pub fn get_dim_u8(&self) -> u8 {
         (&self.dimension).into()
     }
 
-    // Returns a String which is a concatenation of '*', dimension times (useful for Kokkos' View template)
+    /// Returns a string of `*` repeated dimension times, for the Kokkos View template.
     pub fn get_kokkos_dim_stars(&self) -> String {
         '*'.to_string().repeat(self.get_dim_u8() as usize)
     }
 
-    // Returns a concatenation of the data_type, the dimension and the layout, separated by '_', in a String.
-    // Used for the functions, structs and enums declarations.
+    /// Returns `"{data_type}_{dimension}_{layout}"`, used for naming generated items.
     pub fn get_raw_extension(&self) -> String {
         format!(
             "{}_{}_{}",
@@ -61,8 +61,7 @@ impl ConfigTypeDimLayout {
         )
     }
 
-    // Returns a concatenation of the data_type, the dimension, the layout and 'HostSpace', separated by '_', in a String.
-    // Used for the functions, structs and enums declarations for the View<T,D,L, HostSpace>.
+    /// Returns `"{data_type}_{dimension}_{layout}_HostSpace"`, for naming host View items.
     pub fn get_host_extension(&self) -> String {
         format!(
             "{}_{}_{}_HostSpace",
@@ -72,8 +71,7 @@ impl ConfigTypeDimLayout {
         )
     }
 
-    // Returns a concatenation of the data_type, the dimension, the layout and 'DeviceSpace', separated by '_', in a String.
-    // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
+    /// Returns `"{data_type}_{dimension}_{layout}_DeviceSpace"`, for naming device View items.
     pub fn get_device_extension(&self) -> String {
         format!(
             "{}_{}_{}_DeviceSpace",
@@ -83,8 +81,7 @@ impl ConfigTypeDimLayout {
         )
     }
 
-    // Returns a concatenation of the data_type, the dimension, the layout and 'HostSpace' without any separator, in a String.
-    // Used for the functions, structs and enums declarations for the View<T,D,L, HostSpace>.
+    /// Returns a concatenated `Ident` for the ViewHolder enum variant (e.g `F64Dim2LayoutRightHostSpace`).
     pub fn get_host_view_holder_ext_ident(&self) -> Ident {
         format_ident!(
             "{}{}{}HostSpace",
@@ -94,8 +91,7 @@ impl ConfigTypeDimLayout {
         )
     }
 
-    // Returns a concatenation of the data_type, the dimension, the layout and 'DeviceSpace' without any separator, in a String.
-    // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
+    /// Returns a concatenated `Ident` for the ViewHolder enum variant (e.g `F64Dim2LayoutRightDeviceSpace`).
     pub fn get_device_view_holder_ext_ident(&self) -> Ident {
         format_ident!(
             "{}{}{}DeviceSpace",
@@ -105,26 +101,24 @@ impl ConfigTypeDimLayout {
         )
     }
 
-    // Returns a concatenation of 'ViewHolder', the data_type, the dimension, the layout and 'HostSpace', separated by '_', in a String.
-    // Used for the functions, structs and enums declarations for the View<T,D,L, HostSpace>.
+    /// Returns the `Ident` for the host ViewHolder struct (e.g. `ViewHolder_f64_Dim2_LayoutRight_HostSpace`).
     pub fn get_host_view_holder_ident(&self) -> Ident {
         format_ident!("ViewHolder_{}", self.get_host_extension())
     }
 
-    // Returns a concatenation of 'ViewHolder', the data_type, the dimension, the layout and 'DeviceSpace', separated by '_', in a String.
-    // Used for the functions, structs and enums declarations for the View<T,D,L, DeviceSpace>.
+    /// Returns the `Ident` for the device ViewHolder struct (e.g. `ViewHolder_f64_Dim2_LayoutRight_DeviceSpace`).
     pub fn get_device_view_holder_ident(&self) -> Ident {
         format_ident!("ViewHolder_{}", self.get_device_extension())
     }
 
-    // Returns a Vector of Idents, of length the dimension of the view, used for functions that take a number of parameters equal to this dimension (for example indexation)
+    /// Returns a `Vec` of `Ident`s `[i0, i1, ...]` of length equal to the view's dimension.
     pub fn get_args_idents(&self) -> Vec<Ident> {
         (0_usize..(&self.dimension).into())
             .map(|i| format_ident!("i{i}"))
             .collect::<Vec<Ident>>()
     }
 
-    // Returns a Vector Types, of length the dimension of the view, used to specify the types of the Idents from 'get_args_ident' for functions declarations.
+    /// Returns a `Vec` of `usize` types matching the idents from [`get_args_idents`](Self::get_args_idents).
     pub fn get_args_types(&self) -> Vec<Type> {
         let usize_ty: Type = syn::parse_str("usize").unwrap();
         (0_usize..(&self.dimension).into())
@@ -132,7 +126,7 @@ impl ConfigTypeDimLayout {
             .collect::<Vec<Type>>()
     }
 
-    // Returns a String which is the concatenation of Kokkos::View<, followed with the template parameters associated to the view, then Kokkos::HostSpace>.
+    /// Returns the full C++ `Kokkos::View<..., Kokkos::HostSpace>` type as a string.
     pub fn get_kokkos_host_view_ty_str(&self) -> String {
         format!(
             "Kokkos::View<{}{}, Kokkos::{}, Kokkos::HostSpace>",
@@ -141,7 +135,7 @@ impl ConfigTypeDimLayout {
             self.get_layout(),
         )
     }
-    // Returns a String which is the concatenation of Kokkos::View<, followed with the template parameters associated to the view, then Kokkos::DefaultExecutionSpace::memory_space>.
+    /// Returns the full C++ `Kokkos::View<..., DefaultExecutionSpace::memory_space>` type as a string.
     pub fn get_kokkos_device_view_ty_str(&self) -> String {
         format!(
             "Kokkos::View<{}{}, Kokkos::{}, Kokkos::DefaultExecutionSpace::memory_space>",
@@ -150,7 +144,7 @@ impl ConfigTypeDimLayout {
             self.get_layout(),
         )
     }
-    // Returns a String which is the concatenation of Kokkos::View<, followed with the template parameters associated to the view, then Kokkos::MemoryTraits<Kokkos::Unmanaged>>.
+    /// Returns the C++ unmanaged `Kokkos::View` type string (with `Kokkos::MemoryTraits<Kokkos::Unmanaged>`).
     pub fn get_kokkos_host_view_unmanaged_ty_str(&self) -> String {
         format!(
             "Kokkos::View<const {}{}, Kokkos::{}, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>>",
@@ -160,7 +154,7 @@ impl ConfigTypeDimLayout {
         )
     }
 
-    // Returns a comma if the dimension of the view is greater than 0. This prevents the C++ code generation to have a trailing comma in the arguments passed to functions with dimension linked arguments.
+    /// Returns `", "` if dimension > 0, or an empty string otherwise, to avoid trailing commas in C++ codegen.
     pub fn get_conditional_comma(&self) -> String {
         if self.get_dim_u8() > 0 {
             String::from(", ")
@@ -169,7 +163,7 @@ impl ConfigTypeDimLayout {
         }
     }
 
-    // Returns a String which is a concatenation of 'size_t i{k},', dimension times, representing the indexes over the different dimensions of the view, used as parameters by some functions.
+    /// Returns C++ index parameter declarations (e.g. `"size_t i0, size_t i1"`).
     pub fn get_view_indexes_args(&self) -> String {
         let mut at_view_index_args = (0..self.get_dim_u8())
             .map(|i| format!("size_t i{},", i))
@@ -178,7 +172,7 @@ impl ConfigTypeDimLayout {
         at_view_index_args
     }
 
-    // Returns a String which is the concatenation of 'i{k},', used as parameters of dimension number, used, for example, for indexing the views along their multiple dimensions.
+    /// Returns C++ index arguments (e.g. `"i0, i1"`), for indexing in the view accessors.
     pub fn get_view_indexes(&self) -> String {
         let mut at_view_index = (0..self.get_dim_u8())
             .map(|i| format!("i{},", i))
@@ -187,7 +181,7 @@ impl ConfigTypeDimLayout {
         at_view_index
     }
 
-    // Returns a String which is the concatenation of 'dimensions[{i}],', dimension times, used for the views creation to index through the dimensions passed as parameters inside a Rust::Slice.
+    /// Returns C++ dimension indexing (e.g. `"dimensions[0], dimensions[1]"`), for view creation.
     pub fn get_dimensions_args(&self) -> String {
         let mut create_view_dims_args = (0..self.get_dim_u8())
             .map(|i| format!("dimensions[{}],", i))
