@@ -2,12 +2,13 @@ use super::method_trait::MethodBridgeGenerator;
 use crate::config::ConfigTypeDimLayout;
 use quote::{ToTokens, format_ident, quote};
 
-// Core struct for the .data() method's implementation for the HOST view, to be used in view_gen.rs
+/// Code generator for the `data()` method on `View<T,D,L,HostSpace>`.
 pub struct DataHostMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> DataHostMethod<'a> {
+    /// Creates a new `DataHostMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         DataHostMethod { config }
     }
@@ -31,7 +32,8 @@ impl<'a> MethodBridgeGenerator for DataHostMethod<'a> {
     }
 }
 
-// Sub-config of the DataHostMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `DataHostMethod`
+/// Generates the Rust `data()` impl for host views.
 struct DataHostMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -54,7 +56,8 @@ impl<'a> ToTokens for DataHostMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the DataHostMethod struct, handling the generation of it's function declaration in the Cxx bridge.
+/// Sub-config of `DataHostMethod`
+/// Generates the CXX bridge `data()` function declaration for host views.
 struct DataHostMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -72,7 +75,8 @@ impl<'a> ToTokens for DataHostMethodDeclConfig<'a> {
     }
 }
 
-// Sub-config of the DataHostMethod struct, handling the generation of it's C++ implementation.
+/// Sub-config of `DataHostMethod`
+/// Generates the C++ `data()` implementation for host views.
 struct DataHostMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -92,12 +96,13 @@ const {cpp_type}* data_{host_extension}(const ViewHolder_{host_extension}* view)
     }
 }
 
-// Core struct for the .data() method's implementation for the DEVICE view, to be used in view_gen.rs
+/// Code generator for the `data()` method on `View<T,D,L,DeviceSpace>`.
 pub struct DataDeviceMethod<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> DataDeviceMethod<'a> {
+    /// Creates a new `DataDeviceMethod` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         DataDeviceMethod { config }
     }
@@ -121,7 +126,8 @@ impl<'a> MethodBridgeGenerator for DataDeviceMethod<'a> {
     }
 }
 
-// Sub-config of the DataDeviceMethod struct, handling the generation of it's Rust side implementation (which will be placed inside the View<T,D,L,HostSpace> impl block).
+/// Sub-config of `DataDeviceMethod`
+/// Generates the Rust `data()` impl for device views.
 struct DataDeviceMethodRustImplConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -144,7 +150,8 @@ impl<'a> ToTokens for DataDeviceMethodRustImplConfig<'a> {
     }
 }
 
-// Sub-config of the DataDeviceMethod struct, handling the generation of it's function declaration in the Cxx bridge.
+/// Sub-config of `DataDeviceMethod`
+/// Generates the CXX bridge `data()` function declaration for device views.
 struct DataDeviceMethodDeclConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -162,7 +169,8 @@ impl<'a> ToTokens for DataDeviceMethodDeclConfig<'a> {
     }
 }
 
-// Sub-config of the DataDeviceMethod struct, handling the generation of it's C++ implementation.
+/// Sub-config of `DataDeviceMethod`
+/// Generates the C++ `data()` implementation for device views.
 struct DataDeviceMethodCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
