@@ -3,12 +3,13 @@ use crate::config::ConfigTypeDimLayout;
 use proc_macro2::{Delimiter, Group, TokenStream};
 use quote::{ToTokens, TokenStreamExt, format_ident, quote};
 
-// Core structure giving acces to the different parts of deep_copy's implementation generator.
+/// Code generator for the `Kokkos::deep_copy` bridge function.
 pub struct DeepCopyConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
 
 impl<'a> DeepCopyConfig<'a> {
+    /// Creates a new `DeepCopyConfig` from the given view configuration.
     pub fn new(config: &'a ConfigTypeDimLayout) -> Self {
         DeepCopyConfig { config }
     }
@@ -34,7 +35,8 @@ impl<'a> FunctionBridgeGenerator for DeepCopyConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, handling the generation of the enum's match inside the generated, user accessible, function 'deep_copy'.
+/// Sub-config of `DeepCopyConfig`
+/// Generates match arms for the user accessible `deep_copy` function, over all ViewHolder variants and memory spaces.
 pub struct DeepCopyMatchConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -81,7 +83,8 @@ impl<'a> ToTokens for DeepCopyMatchConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, handling the generation of the declarations of the deep_copy functions accross the bridge, with a strongly typed identifier.
+/// Sub-config of `DeepCopyConfig`
+/// Generates CXX bridge declarations for the four `deep_copy` variants, with strongly typed identifiers (e.g hth: host to host, dth: device to host, ...).
 pub struct DeepCopyDeclsConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
@@ -111,7 +114,8 @@ impl<'a> ToTokens for DeepCopyDeclsConfig<'a> {
     }
 }
 
-// Sub-config of deep_copy's config structure, responsible for generating a String representing the C++ code for the functions declared by DeepCopyDeclsConfig.
+/// Sub-config of `DeepCopyConfig`
+/// Generates the C++ implementations for the `deep_copy` bridge functions.
 pub struct DeepCopyCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
