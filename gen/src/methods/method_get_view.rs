@@ -42,9 +42,9 @@ impl<'a> ToTokens for GetViewHostMethodRustImplConfig<'a> {
 
         tokens.extend(quote! {
             #[allow(dead_code)]
-            pub fn get_view(&self) -> *const #host_view_holder_ident {
-                match self.view_holder {
-                    ViewHolder::#host_view_holder_extension_ident(v) => v as *const _,
+            pub fn get_view(&self) -> SharedPtr<#host_view_holder_ident> {
+                match &self.view_holder {
+                    ViewHolder::#host_view_holder_extension_ident(v) => v.clone(),
                     _ => unreachable!(),
                 }
             }
@@ -114,9 +114,9 @@ impl<'a> ToTokens for GetViewDeviceMethodRustImplConfig<'a> {
 
         tokens.extend(quote! {
             #[allow(dead_code)]
-            pub fn get_view(&self) -> *const #device_view_holder_ident {
-                match self.view_holder {
-                    ViewHolder::#device_view_holder_extension_ident(v) => v as *const _,
+            pub fn get_view(&self) -> SharedPtr<#device_view_holder_ident> {
+                match &self.view_holder {
+                    ViewHolder::#device_view_holder_extension_ident(v) => v.clone(),
                     _ => unreachable!(),
                 }
             }

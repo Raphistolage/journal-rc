@@ -239,7 +239,7 @@ inline void kokkos_finalize() {{
 
                     func_decls.push(quote! {
                         #[allow(dead_code)]
-                        unsafe fn #fn_get_at_ident<'a>(view: *const #host_view_holder_ident, #(#fn_get_at_args: usize),*) -> &'a #ty;
+                        unsafe fn #fn_get_at_ident<'a>(view: SharedPtr<#host_view_holder_ident>, #(#fn_get_at_args: usize),*) -> &'a #ty;
                         #view_decls_config
                         #deep_copy_decls_config
                         #create_mirror_decls_config
@@ -255,8 +255,8 @@ inline void kokkos_finalize() {{
                     });
 
                     enums_decls.push(quote! {
-                        #host_view_holder_extension_ident(*mut #host_view_holder_ident),
-                        #device_view_holder_extension_ident(*mut #device_view_holder_ident)
+                        #host_view_holder_extension_ident(SharedPtr<#host_view_holder_ident>),
+                        #device_view_holder_extension_ident(SharedPtr<#device_view_holder_ident>)
                     });
 
                     views_impls.push(quote! {
@@ -314,6 +314,7 @@ inline void kokkos_finalize() {{
                     use std::fmt::Debug;
                     use std::ops::Index;
                     use std::marker::PhantomData;
+                    use cxx::SharedPtr;
 
                     pub trait DTType: Debug + Default + Clone + Copy {}
 
@@ -400,7 +401,7 @@ inline void kokkos_finalize() {{
 
                     #[allow(unreachable_patterns, dead_code)]
                     pub fn deep_copy<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(dest: &mut View<T,D,L, M1>, src: &View<T,D,L, M2>) {
-                        match dest.view_holder {
+                        match &dest.view_holder {
                             #(#deep_copy_matches_impls),*
                         }
                     }
@@ -409,7 +410,7 @@ inline void kokkos_finalize() {{
                     pub fn create_mirror<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(memory_space: M2, src: &View<T,D,L,M1>) ->  View<T,D,L,M2> {
                         let mem_space = memory_space.to_mem_space();
                         View::<T,D,L,M2>{
-                            view_holder: match src.view_holder {
+                            view_holder: match &src.view_holder {
                                 #(#create_mirror_matches_impls),*
                             },
                             _marker: PhantomData,
@@ -421,7 +422,7 @@ inline void kokkos_finalize() {{
                     pub fn create_mirror_view<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(memory_space: M2, src: &View<T,D,L,M1>) ->  View<T,D,L,M2> {
                         let mem_space = memory_space.to_mem_space();
                         View::<T,D,L,M2>{
-                            view_holder: match src.view_holder {
+                            view_holder: match &src.view_holder {
                                 #(#create_mirror_view_matches_impls),*
                             },
                             _marker: PhantomData,
@@ -433,7 +434,7 @@ inline void kokkos_finalize() {{
                     pub fn create_mirror_view_and_copy<T: DTType, D: Dimension, L: LayoutType, M1: MemorySpace, M2: MemorySpace>(memory_space: M2, src: &View<T,D,L,M1>) ->  View<T,D,L,M2> {
                         let mem_space = memory_space.to_mem_space();
                         View::<T,D,L,M2>{
-                            view_holder: match src.view_holder {
+                            view_holder: match &src.view_holder {
                                 #(#create_mirror_view_and_copy_matches_impls),*
                             },
                             _marker: PhantomData,

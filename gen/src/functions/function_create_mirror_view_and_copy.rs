@@ -64,20 +64,20 @@ impl<'a> ToTokens for CreateMirrorViewAndCopyMatchConfig<'a> {
                 ViewHolder::#host_view_holder_extension_ident(v) => {
                     match mem_space {
                         MemSpace::HostSpace => unsafe {
-                            ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_view_and_copy_hth_ident(v as *const _))
+                            ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_view_and_copy_hth_ident(v.clone()))
                         },
                         MemSpace::DeviceSpace => unsafe {
-                            ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_view_and_copy_htd_ident(v as *const _))
+                            ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_view_and_copy_htd_ident(v.clone()))
                         },
                     }
                 },
                 ViewHolder::#device_view_holder_extension_ident(v) => {
                     match mem_space {
                         MemSpace::HostSpace => unsafe {
-                            ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_view_and_copy_dth_ident(v as *const _))
+                            ViewHolder::#host_view_holder_extension_ident(#fn_create_mirror_view_and_copy_dth_ident(v.clone()))
                         },
                         MemSpace::DeviceSpace => unsafe {
-                            ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_view_and_copy_dtd_ident(v as *const _))
+                            ViewHolder::#device_view_holder_extension_ident(#fn_create_mirror_view_and_copy_dtd_ident(v.clone()))
                         },
                     }
                 }
@@ -111,13 +111,13 @@ impl<'a> ToTokens for CreateMirrorViewAndCopyDeclsConfig<'a> {
 
         tokens.append(Group::new(Delimiter::None, quote! {
             #[allow(dead_code)]
-            unsafe fn #fn_create_mirror_view_and_copy_hth_ident(src: *const #host_view_holder_ident) -> *mut #host_view_holder_ident;
+            unsafe fn #fn_create_mirror_view_and_copy_hth_ident(src: SharedPtr<#host_view_holder_ident>) -> SharedPtr<#host_view_holder_ident>;
             #[allow(dead_code)]
-            unsafe fn #fn_create_mirror_view_and_copy_dth_ident(src: *const #device_view_holder_ident) -> *mut #host_view_holder_ident;
+            unsafe fn #fn_create_mirror_view_and_copy_dth_ident(src: SharedPtr<#device_view_holder_ident>) -> SharedPtr<#host_view_holder_ident>;
             #[allow(dead_code)]
-            unsafe fn #fn_create_mirror_view_and_copy_htd_ident(src: *const #host_view_holder_ident) -> *mut #device_view_holder_ident;
+            unsafe fn #fn_create_mirror_view_and_copy_htd_ident(src: SharedPtr<#host_view_holder_ident>) -> SharedPtr<#device_view_holder_ident>;
             #[allow(dead_code)]
-            unsafe fn #fn_create_mirror_view_and_copy_dtd_ident(src: *const #device_view_holder_ident) -> *mut #device_view_holder_ident;
+            unsafe fn #fn_create_mirror_view_and_copy_dtd_ident(src: SharedPtr<#device_view_holder_ident>) -> SharedPtr<#device_view_holder_ident>;
         }));
     }
 }
@@ -138,24 +138,24 @@ impl<'a> ToString for CreateMirrorViewAndCopyCPPConfig<'a> {
 
         format!(
 "
-ViewHolder_{host_extension}* create_mirror_view_and_copy_hth_{raw_extension}(const ViewHolder_{host_extension}* src) {{
+std::shared_ptr<ViewHolder_{host_extension}> create_mirror_view_and_copy_hth_{raw_extension}(std::shared_ptr<ViewHolder_{host_extension}> src) {{
     auto mirror_view = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), src->get_view());
-    return new ViewHolder_{host_extension}(mirror_view);
+    return std::shared_ptr<ViewHolder_{host_extension}>(new ViewHolder_{host_extension}(mirror_view));
 }}
 
-ViewHolder_{host_extension}* create_mirror_view_and_copy_dth_{raw_extension}(const ViewHolder_{device_extension}* src) {{
+std::shared_ptr<ViewHolder_{host_extension}> create_mirror_view_and_copy_dth_{raw_extension}(std::shared_ptr<ViewHolder_{device_extension}> src) {{
     auto mirror_view = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), src->get_view());
-    return new ViewHolder_{host_extension}(mirror_view);
+    return std::shared_ptr<ViewHolder_{host_extension}>(new ViewHolder_{host_extension}(mirror_view));
 }}
 
-ViewHolder_{device_extension}* create_mirror_view_and_copy_htd_{raw_extension}(const ViewHolder_{host_extension}* src) {{
+std::shared_ptr<ViewHolder_{device_extension}> create_mirror_view_and_copy_htd_{raw_extension}(std::shared_ptr<ViewHolder_{host_extension}> src) {{
     auto mirror_view = Kokkos::create_mirror_view_and_copy(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
-    return new ViewHolder_{device_extension}(mirror_view);
+    return std::shared_ptr<ViewHolder_{device_extension}>(new ViewHolder_{device_extension}(mirror_view));
 }}
 
-ViewHolder_{device_extension}* create_mirror_view_and_copy_dtd_{raw_extension}(const ViewHolder_{device_extension}* src) {{
+std::shared_ptr<ViewHolder_{device_extension}> create_mirror_view_and_copy_dtd_{raw_extension}(std::shared_ptr<ViewHolder_{device_extension}> src) {{
     auto mirror_view = Kokkos::create_mirror_view_and_copy(Kokkos::DefaultExecutionSpace::memory_space(), src->get_view());
-    return new ViewHolder_{device_extension}(mirror_view);
+    return std::shared_ptr<ViewHolder_{device_extension}>(new ViewHolder_{device_extension}(mirror_view));
 }}"
         )
     }

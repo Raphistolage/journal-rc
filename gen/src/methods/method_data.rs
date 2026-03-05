@@ -48,8 +48,8 @@ impl<'a> ToTokens for DataHostMethodRustImplConfig<'a> {
         tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn data(&self) -> *const #data_type {
-                match self.view_holder {
-                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe {#fn_data_host_ident(v as *const _)},
+                match &self.view_holder {
+                    ViewHolder::#host_view_holder_extension_ident(v) => unsafe {#fn_data_host_ident(v.clone())},
                     _ => unreachable!(),
                 }
             }
@@ -72,7 +72,7 @@ impl<'a> ToTokens for DataHostMethodDeclConfig<'a> {
 
         tokens.extend(quote!{
             #[allow(dead_code)]
-            unsafe fn #fn_data_host_ident(view: *const #host_view_holder_ident) -> *const #data_type;
+            unsafe fn #fn_data_host_ident(view: SharedPtr<#host_view_holder_ident>) -> *const #data_type;
         });
     }
 }
@@ -91,7 +91,7 @@ impl<'a> ToString for DataHostMethodCPPConfig<'a> {
         let cpp_type = &self.config.get_cpp_type();
         format!(
             "
-const {cpp_type}* data_{host_extension}(const ViewHolder_{host_extension}* view) {{
+const {cpp_type}* data_{host_extension}(std::shared_ptr<ViewHolder_{host_extension}> view) {{
     return view->get_view().data();
 }}
 "
@@ -145,8 +145,8 @@ impl<'a> ToTokens for DataDeviceMethodRustImplConfig<'a> {
         tokens.extend(quote! {
             #[allow(dead_code)]
             pub fn data(&self) -> *const #data_type {
-                match self.view_holder {
-                    ViewHolder::#device_view_holder_extension_ident(v) => unsafe {#fn_data_device_ident(v as *const _)},
+                match &self.view_holder {
+                    ViewHolder::#device_view_holder_extension_ident(v) => unsafe {#fn_data_device_ident(v.clone())},
                     _ => unreachable!(),
                 }
             }
@@ -169,7 +169,7 @@ impl<'a> ToTokens for DataDeviceMethodDeclConfig<'a> {
 
         tokens.extend(quote!{
             #[allow(dead_code)]
-            unsafe fn #fn_data_device_ident(view: *const #device_view_holder_ident) -> *const #data_type;
+            unsafe fn #fn_data_device_ident(view: SharedPtr<#device_view_holder_ident>) -> *const #data_type;
         });
     }
 }
@@ -188,7 +188,7 @@ impl<'a> ToString for DataDeviceMethodCPPConfig<'a> {
         let cpp_type = &self.config.get_cpp_type();
         format!(
             "
-const {cpp_type}* data_{device_extension}(const ViewHolder_{device_extension}* view) {{
+const {cpp_type}* data_{device_extension}(std::shared_ptr<ViewHolder_{device_extension}> view) {{
     return view->get_view().data();
 }}
 "

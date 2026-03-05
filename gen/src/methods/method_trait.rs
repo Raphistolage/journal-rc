@@ -164,7 +164,7 @@ mod tests {
 
         assert_eq!(tokens.to_string(), quote! {
             #[allow(dead_code)]
-            unsafe fn extent_f64_Dim2_LayoutRight_HostSpace(view: *const ViewHolder_f64_Dim2_LayoutRight_HostSpace, dim: i32) -> usize;
+            unsafe fn extent_f64_Dim2_LayoutRight_HostSpace(view: SharedPtr<ViewHolder_f64_Dim2_LayoutRight_HostSpace>, dim: i32) -> usize;
        }.to_string())
     }
 
@@ -178,7 +178,7 @@ mod tests {
 
         assert_eq!(tokens.to_string(), quote! {
             #[allow(dead_code)]
-            unsafe fn data_f64_Dim2_LayoutRight_HostSpace(view: *const ViewHolder_f64_Dim2_LayoutRight_HostSpace) -> *const f64;
+            unsafe fn data_f64_Dim2_LayoutRight_HostSpace(view: SharedPtr<ViewHolder_f64_Dim2_LayoutRight_HostSpace>) -> *const f64;
        }.to_string())
     }
 
@@ -204,7 +204,7 @@ mod tests {
 
         assert_eq!(tokens.to_string(), quote!{
             #[allow(dead_code)]
-            unsafe fn create_view_f64_Dim2_LayoutRight_HostSpace(dimensions: Vec<usize>,s: &[f64]) -> *mut ViewHolder_f64_Dim2_LayoutRight_HostSpace;
+            unsafe fn create_view_f64_Dim2_LayoutRight_HostSpace(dimensions: Vec<usize>,s: &[f64]) -> SharedPtr<ViewHolder_f64_Dim2_LayoutRight_HostSpace>;
         }.to_string());
     }
 
@@ -220,8 +220,8 @@ mod tests {
             #[allow(dead_code)]
             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                 if dim < Dim2::NDIM {
-                    match self.view_holder {
-                        ViewHolder::F64Dim2LayoutRightHostSpace(v) => Ok(unsafe {extent_f64_Dim2_LayoutRight_HostSpace(v as *const _, dim as i32)}),
+                    match &self.view_holder {
+                        ViewHolder::F64Dim2LayoutRightHostSpace(v) => Ok(unsafe {extent_f64_Dim2_LayoutRight_HostSpace(v.clone(), dim as i32)}),
                             _ => unreachable!(),
                     }
                 } else {
@@ -244,9 +244,9 @@ mod tests {
             quote! {
                 #[allow(dead_code)]
                 pub fn data(&self) -> *const f64 {
-                    match self.view_holder {
+                    match &self.view_holder {
                         ViewHolder::F64Dim2LayoutRightHostSpace(v) => unsafe {
-                            data_f64_Dim2_LayoutRight_HostSpace(v as *const _)
+                            data_f64_Dim2_LayoutRight_HostSpace(v.clone())
                         },
                         _ => unreachable!(),
                     }
@@ -268,9 +268,9 @@ mod tests {
             tokens.to_string(),
             quote! {
                 #[allow(dead_code)]
-                pub fn get_view(&self) -> *const ViewHolder_f64_Dim2_LayoutRight_HostSpace {
-                    match self.view_holder {
-                        ViewHolder::F64Dim2LayoutRightHostSpace(v) => v as *const _,
+                pub fn get_view(&self) -> SharedPtr<ViewHolder_f64_Dim2_LayoutRight_HostSpace> {
+                    match &self.view_holder {
+                        ViewHolder::F64Dim2LayoutRightHostSpace(v) => v.clone(),
                         _ => unreachable!(),
                     }
                 }
@@ -314,7 +314,7 @@ mod tests {
 
         assert_eq!(cpp,
 "
-size_t extent_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_LayoutRight_HostSpace* view, int dim) {
+size_t extent_f64_Dim2_LayoutRight_HostSpace(std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_HostSpace> view, int dim) {
     return view->get_view().extent(dim);
 }
 "
@@ -330,7 +330,7 @@ size_t extent_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_LayoutRig
 
         assert_eq!(cpp,
 "
-const double* data_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_LayoutRight_HostSpace* view) {
+const double* data_f64_Dim2_LayoutRight_HostSpace(std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_HostSpace> view) {
     return view->get_view().data();
 }
 "
@@ -356,11 +356,11 @@ const double* data_f64_Dim2_LayoutRight_HostSpace(const ViewHolder_f64_Dim2_Layo
 
         assert_eq!(cpp,
 "
-ViewHolder_f64_Dim2_LayoutRight_HostSpace* create_view_f64_Dim2_LayoutRight_HostSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_HostSpace> create_view_f64_Dim2_LayoutRight_HostSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
     Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::HostSpace> host_view(\"krokkos_view_f64_Dim2_LayoutRight_HostSpace\", dimensions[0],dimensions[1]);
     Kokkos::View<const double**, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data(), dimensions[0],dimensions[1]);
     Kokkos::deep_copy(host_view, rust_view);
-    return new ViewHolder_f64_Dim2_LayoutRight_HostSpace(host_view);
+    return std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_HostSpace>(new ViewHolder_f64_Dim2_LayoutRight_HostSpace(host_view));
 }
 "
         )
@@ -375,11 +375,11 @@ ViewHolder_f64_Dim2_LayoutRight_HostSpace* create_view_f64_Dim2_LayoutRight_Host
 
         assert_eq!(cpp,
 "
-ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_HostSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+std::shared_ptr<ViewHolder_f64_Dim0_LayoutRight_HostSpace> create_view_f64_Dim0_LayoutRight_HostSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
     Kokkos::View<double, Kokkos::LayoutRight, Kokkos::HostSpace> host_view(\"krokkos_view_f64_Dim0_LayoutRight_HostSpace\");
     Kokkos::View<const double, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data());
     Kokkos::deep_copy(host_view, rust_view);
-    return new ViewHolder_f64_Dim0_LayoutRight_HostSpace(host_view);
+    return std::shared_ptr<ViewHolder_f64_Dim0_LayoutRight_HostSpace>(new ViewHolder_f64_Dim0_LayoutRight_HostSpace(host_view));
 }
 "
         )
@@ -394,7 +394,7 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
 
         assert_eq!(tokens.to_string(), quote! {
             #[allow(dead_code)]
-            unsafe fn extent_f64_Dim2_LayoutRight_DeviceSpace(view: *const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace, dim: i32) -> usize;
+            unsafe fn extent_f64_Dim2_LayoutRight_DeviceSpace(view: SharedPtr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace>, dim: i32) -> usize;
        }.to_string())
     }
 
@@ -408,7 +408,7 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
 
         assert_eq!(tokens.to_string(), quote! {
             #[allow(dead_code)]
-            unsafe fn data_f64_Dim2_LayoutRight_DeviceSpace(view: *const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace) -> *const f64;
+            unsafe fn data_f64_Dim2_LayoutRight_DeviceSpace(view: SharedPtr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace>) -> *const f64;
        }.to_string())
     }
 
@@ -434,7 +434,7 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
 
         assert_eq!(tokens.to_string(), quote!{
             #[allow(dead_code)]
-            unsafe fn create_view_f64_Dim2_LayoutRight_DeviceSpace(dimensions: Vec<usize>,s: &[f64]) -> *mut ViewHolder_f64_Dim2_LayoutRight_DeviceSpace;
+            unsafe fn create_view_f64_Dim2_LayoutRight_DeviceSpace(dimensions: Vec<usize>,s: &[f64]) -> SharedPtr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace>;
         }.to_string());
     }
 
@@ -450,8 +450,8 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
             #[allow(dead_code)]
             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                 if dim < Dim2::NDIM {
-                    match self.view_holder {
-                        ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => Ok(unsafe {extent_f64_Dim2_LayoutRight_DeviceSpace(v as *const _, dim as i32)}),
+                    match &self.view_holder {
+                        ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => Ok(unsafe {extent_f64_Dim2_LayoutRight_DeviceSpace(v.clone(), dim as i32)}),
                             _ => unreachable!(),
                     }
                 } else {
@@ -474,9 +474,9 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
             quote! {
                 #[allow(dead_code)]
                 pub fn data(&self) -> *const f64 {
-                    match self.view_holder {
+                    match &self.view_holder {
                         ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => unsafe {
-                            data_f64_Dim2_LayoutRight_DeviceSpace(v as *const _)
+                            data_f64_Dim2_LayoutRight_DeviceSpace(v.clone())
                         },
                         _ => unreachable!(),
                     }
@@ -498,9 +498,9 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
             tokens.to_string(),
             quote! {
                 #[allow(dead_code)]
-                pub fn get_view(&self) -> *const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace {
-                    match self.view_holder {
-                        ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => v as *const _,
+                pub fn get_view(&self) -> SharedPtr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace> {
+                    match &self.view_holder {
+                        ViewHolder::F64Dim2LayoutRightDeviceSpace(v) => v.clone(),
                         _ => unreachable!(),
                     }
                 }
@@ -544,7 +544,7 @@ ViewHolder_f64_Dim0_LayoutRight_HostSpace* create_view_f64_Dim0_LayoutRight_Host
 
         assert_eq!(cpp,
 "
-size_t extent_f64_Dim2_LayoutRight_DeviceSpace(const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* view, int dim) {
+size_t extent_f64_Dim2_LayoutRight_DeviceSpace(std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace> view, int dim) {
     return view->get_view().extent(dim);
 }
 "
@@ -560,7 +560,7 @@ size_t extent_f64_Dim2_LayoutRight_DeviceSpace(const ViewHolder_f64_Dim2_LayoutR
 
         assert_eq!(cpp,
 "
-const double* data_f64_Dim2_LayoutRight_DeviceSpace(const ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* view) {
+const double* data_f64_Dim2_LayoutRight_DeviceSpace(std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace> view) {
     return view->get_view().data();
 }
 "
@@ -586,11 +586,11 @@ const double* data_f64_Dim2_LayoutRight_DeviceSpace(const ViewHolder_f64_Dim2_La
 
         assert_eq!(cpp,
 "
-ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* create_view_f64_Dim2_LayoutRight_DeviceSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace> create_view_f64_Dim2_LayoutRight_DeviceSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
     Kokkos::View<double**, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> device_view(\"krokkos_view_f64_Dim2_LayoutRight_DeviceSpace\", dimensions[0],dimensions[1]);
     Kokkos::View<const double**, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data(), dimensions[0],dimensions[1]);
     Kokkos::deep_copy(device_view, rust_view);
-    return new ViewHolder_f64_Dim2_LayoutRight_DeviceSpace(device_view);
+    return std::shared_ptr<ViewHolder_f64_Dim2_LayoutRight_DeviceSpace>(new ViewHolder_f64_Dim2_LayoutRight_DeviceSpace(device_view));
 }
 "
         )
@@ -605,11 +605,11 @@ ViewHolder_f64_Dim2_LayoutRight_DeviceSpace* create_view_f64_Dim2_LayoutRight_De
 
         assert_eq!(cpp,
 "
-ViewHolder_f64_Dim0_LayoutRight_DeviceSpace* create_view_f64_Dim0_LayoutRight_DeviceSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
+std::shared_ptr<ViewHolder_f64_Dim0_LayoutRight_DeviceSpace> create_view_f64_Dim0_LayoutRight_DeviceSpace(rust::Vec<size_t> dimensions, rust::Slice<const double> s) {
     Kokkos::View<double, Kokkos::LayoutRight, Kokkos::DefaultExecutionSpace::memory_space> device_view(\"krokkos_view_f64_Dim0_LayoutRight_DeviceSpace\");
     Kokkos::View<const double, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<Kokkos::Unmanaged>> rust_view(s.data());
     Kokkos::deep_copy(device_view, rust_view);
-    return new ViewHolder_f64_Dim0_LayoutRight_DeviceSpace(device_view);
+    return std::shared_ptr<ViewHolder_f64_Dim0_LayoutRight_DeviceSpace>(new ViewHolder_f64_Dim0_LayoutRight_DeviceSpace(device_view));
 }
 "
         )

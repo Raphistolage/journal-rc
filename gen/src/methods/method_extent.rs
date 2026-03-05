@@ -49,8 +49,8 @@ impl<'a> ToTokens for ExtentHostMethodRustImplConfig<'a> {
             #[allow(dead_code)]
             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                 if dim < #dim_ty::NDIM {
-                    match self.view_holder {
-                        ViewHolder::#host_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_host_ident(v as *const _, dim as i32)}),
+                    match &self.view_holder {
+                        ViewHolder::#host_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_host_ident(v.clone(), dim as i32)}),
                             _ => unreachable!(),
                     }
                 } else {
@@ -74,7 +74,7 @@ impl<'a> ToTokens for ExtentHostMethodDeclConfig<'a> {
         let fn_extent_host_ident = format_ident!("extent_{}", &self.config.get_host_extension());
         tokens.extend(quote!{
             #[allow(dead_code)]
-            unsafe fn #fn_extent_host_ident(view: *const #host_view_holder_ident, dim: i32) -> usize;
+            unsafe fn #fn_extent_host_ident(view: SharedPtr<#host_view_holder_ident>, dim: i32) -> usize;
         });
     }
 }
@@ -92,7 +92,7 @@ impl<'a> ToString for ExtentHostMethodCPPConfig<'a> {
         let host_extension = &self.config.get_host_extension();
         format!(
             "
-size_t extent_{host_extension}(const ViewHolder_{host_extension}* view, int dim) {{
+size_t extent_{host_extension}(std::shared_ptr<ViewHolder_{host_extension}> view, int dim) {{
     return view->get_view().extent(dim);
 }}
 "
@@ -148,8 +148,8 @@ impl<'a> ToTokens for ExtentDeviceMethodRustImplConfig<'a> {
             #[allow(dead_code)]
             pub fn extent(&self, dim: u8) -> Result<usize, &str> {
                 if dim < #dim_ty::NDIM {
-                    match self.view_holder {
-                        ViewHolder::#device_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_device_ident(v as *const _, dim as i32)}),
+                    match &self.view_holder {
+                        ViewHolder::#device_view_holder_extension_ident(v) => Ok(unsafe {#fn_extent_device_ident(v.clone(), dim as i32)}),
                             _ => unreachable!(),
                     }
                 } else {
@@ -174,7 +174,7 @@ impl<'a> ToTokens for ExtentDeviceMethodDeclConfig<'a> {
             format_ident!("extent_{}", &self.config.get_device_extension());
         tokens.extend(quote!{
             #[allow(dead_code)]
-            unsafe fn #fn_extent_device_ident(view: *const #device_view_holder_ident, dim: i32) -> usize;
+            unsafe fn #fn_extent_device_ident(view: SharedPtr<#device_view_holder_ident>, dim: i32) -> usize;
         });
     }
 }
@@ -192,7 +192,7 @@ impl<'a> ToString for ExtentDeviceMethodCPPConfig<'a> {
         let device_extension = &self.config.get_device_extension();
         format!(
             "
-size_t extent_{device_extension}(const ViewHolder_{device_extension}* view, int dim) {{
+size_t extent_{device_extension}(std::shared_ptr<ViewHolder_{device_extension}> view, int dim) {{
     return view->get_view().extent(dim);
 }}
 "

@@ -58,23 +58,23 @@ impl<'a> ToTokens for DeepCopyMatchConfig<'a> {
             Delimiter::None,
             quote! {
                 ViewHolder::#host_view_holder_extension_ident(v1) => {
-                    match src.view_holder {
+                    match &src.view_holder {
                         ViewHolder::#host_view_holder_extension_ident(v2) => unsafe {
-                            #fn_deep_copy_hth_ident(v1 as *mut _, v2 as *const _);
+                            #fn_deep_copy_hth_ident(v1.clone(), v2.clone());
                         },
                         ViewHolder::#device_view_holder_extension_ident(v2) => unsafe {
-                            #fn_deep_copy_dth_ident(v1 as *mut _, v2 as *const _);
+                            #fn_deep_copy_dth_ident(v1.clone(), v2.clone());
                         },
                         _ => unreachable!()
                     }
                 },
                 ViewHolder::#device_view_holder_extension_ident(v1) => {
-                    match src.view_holder {
+                    match &src.view_holder {
                         ViewHolder::#device_view_holder_extension_ident(v2) => unsafe {
-                            #fn_deep_copy_dtd_ident(v1 as *mut _, v2 as *const _);
+                            #fn_deep_copy_dtd_ident(v1.clone(), v2.clone());
                         },
                         ViewHolder::#host_view_holder_extension_ident(v2) => unsafe {
-                            #fn_deep_copy_htd_ident(v1 as *mut _, v2 as *const _);
+                            #fn_deep_copy_htd_ident(v1.clone(), v2.clone());
                         },
                         _ => unreachable!()
                     }
@@ -105,13 +105,13 @@ impl<'a> ToTokens for DeepCopyDeclsConfig<'a> {
 
         tokens.append(Group::new(Delimiter::None, quote! {
             #[allow(dead_code)]
-            unsafe fn #fn_deep_copy_hth_ident(dest: *mut #host_view_holder_ident, src: *const #host_view_holder_ident);
+            unsafe fn #fn_deep_copy_hth_ident(dest: SharedPtr<#host_view_holder_ident>, src: SharedPtr<#host_view_holder_ident>);
             #[allow(dead_code)]
-            unsafe fn #fn_deep_copy_htd_ident(dest: *mut #device_view_holder_ident, src: *const #host_view_holder_ident);
+            unsafe fn #fn_deep_copy_htd_ident(dest: SharedPtr<#device_view_holder_ident>, src: SharedPtr<#host_view_holder_ident>);
             #[allow(dead_code)]
-            unsafe fn #fn_deep_copy_dth_ident(dest: *mut #host_view_holder_ident, src: *const #device_view_holder_ident);
+            unsafe fn #fn_deep_copy_dth_ident(dest: SharedPtr<#host_view_holder_ident>, src: SharedPtr<#device_view_holder_ident>);
             #[allow(dead_code)]
-            unsafe fn #fn_deep_copy_dtd_ident(dest: *mut #device_view_holder_ident, src: *const #device_view_holder_ident);
+            unsafe fn #fn_deep_copy_dtd_ident(dest: SharedPtr<#device_view_holder_ident>, src: SharedPtr<#device_view_holder_ident>);
         }));
     }
 }
@@ -132,19 +132,19 @@ impl<'a> ToString for DeepCopyCPPConfig<'a> {
 
         format!(
 "
-void deep_copy_hth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{host_extension}* src) {{
+void deep_copy_hth_{raw_extension}(std::shared_ptr<ViewHolder_{host_extension}> dest, std::shared_ptr<ViewHolder_{host_extension}> src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
 }}
 
-void deep_copy_dth_{raw_extension}(ViewHolder_{host_extension}* dest, const ViewHolder_{device_extension}* src) {{
+void deep_copy_dth_{raw_extension}(std::shared_ptr<ViewHolder_{host_extension}> dest, std::shared_ptr<ViewHolder_{device_extension}> src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
 }}
 
-void deep_copy_htd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{host_extension}* src) {{
+void deep_copy_htd_{raw_extension}(std::shared_ptr<ViewHolder_{device_extension}> dest, std::shared_ptr<ViewHolder_{host_extension}> src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
 }}
 
-void deep_copy_dtd_{raw_extension}(ViewHolder_{device_extension}* dest, const ViewHolder_{device_extension}* src) {{
+void deep_copy_dtd_{raw_extension}(std::shared_ptr<ViewHolder_{device_extension}> dest, std::shared_ptr<ViewHolder_{device_extension}> src) {{
     Kokkos::deep_copy(dest->get_view(), src->get_view());
 }}"
         )
