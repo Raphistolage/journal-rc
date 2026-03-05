@@ -14,7 +14,7 @@ use syn::Type;
 
 /// Core structure for generating View configuration.
 ///
-/// Gives access to the different parts of the view's generation configs (declaration, implementation and C++ implementation) through it's methods.
+/// Gives access to the different parts of the view's generation configs (declaration, implementation and C++ implementation) through its methods.
 pub struct ViewGenConfig<'a> {
     config: &'a ConfigTypeDimLayout,
     host_methods: Vec<HostMethods<'a>>,

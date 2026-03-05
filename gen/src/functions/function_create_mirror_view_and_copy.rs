@@ -124,7 +124,7 @@ impl<'a> ToTokens for CreateMirrorViewAndCopyDeclsConfig<'a> {
 
 /// Sub-config of `CreateMirrorViewAndCopyConfig`
 ///
-/// Generates the C++ implementations for the `create_mirror_view` bridge functions.
+/// Generates the C++ implementations for the `create_mirror_view_and_copy` bridge functions.
 pub struct CreateMirrorViewAndCopyCPPConfig<'a> {
     config: &'a ConfigTypeDimLayout,
 }
