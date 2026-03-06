@@ -47,6 +47,7 @@ pub fn build(rust_source_file: impl AsRef<Path>) {
             "-DKokkos_ENABLE_CUDA:BOOL={}",
             cfg!(feature = "cuda").to_string().to_uppercase()
         ))
+        .configure_arg(format!("-DLLVM_ENABLE_LLD=ON"))
         .configure_arg(format!("-DTARGET_DIR={}", target_path.display()))
         .configure_arg(format!(
             "-DPKG_NAME={}",
